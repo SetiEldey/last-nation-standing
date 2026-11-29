@@ -81,6 +81,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .land:hover, .dot:hover { filter: brightness(1.2); }
 .land.ice { fill: var(--ice); cursor: default; }
 .land.ice:hover { filter: none; }
+.land.sea { display: none; } /* removed countries sink into the sea */
 .land.inbattle { fill-opacity: 0; }
 .land.selA { stroke: var(--amber); stroke-width: 1.6; }
 .land.selB { stroke: var(--red); stroke-width: 1.6; }
@@ -95,6 +96,10 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .pausedTag { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 14px; border-radius: 6px;
   background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--amber); color: var(--amber);
   font: 600 13px var(--mono); letter-spacing: .08em; pointer-events: none; }
+.removeTag { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 7px 14px; border-radius: 6px;
+  background: color-mix(in srgb, #3a0d10 92%, transparent); border: 1px solid var(--red); color: #ffd6d6;
+  font: 600 12px var(--mono); letter-spacing: .06em; pointer-events: none; z-index: 4; max-width: calc(100% - 24px); box-sizing: border-box; text-align: center; }
+.removing .land:not(.ice), .removing .dot { cursor: crosshair; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 500 13px var(--mono); }
 
 .zoombar { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
@@ -135,6 +140,22 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
 #conquerInput:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
 .conquerHelp { font-size: 13px; color: var(--muted); margin: 6px 0 8px; display: block; }
+#storyText { font: 400 14px/1.45 inherit; color: var(--fg); background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; font-family: inherit; }
+#storyText:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+#storyForm .card { border-color: #4fa3c7; }
+#storyForm .eyebrow { color: #7cc4e4; }
+.stories { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; }
+.stories li { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.stories li:last-child { border-bottom: 0; padding-bottom: 0; }
+.stories .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.stories .fl { width: 20px; height: 15px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+.stories q { color: var(--muted); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; quotes: '\201C' '\201D'; }
+.stories .none { color: var(--muted); font-style: italic; }
+#seaPanel h3 { color: #7cc4e4; }
+.shareRow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+#shareLink { flex: 1 1 100%; font: 400 12px var(--mono); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; box-sizing: border-box; }
+.shareNote { font-size: 12px; color: var(--muted); }
 .conquerErr { font-size: 12px; color: var(--red); min-height: 1em; margin-top: 4px; }
 .setup .actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -175,6 +196,22 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .rpRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rpRow .lbl { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .rpTag { font: 600 11px var(--mono); letter-spacing: .1em; color: var(--amber); margin-bottom: 6px; }
+/* Desktop app: a Replays screen opened from the top bar */
+#btnReplays, .rpBar, .rpPick { display: none; }
+.desktop #btnReplays { display: inline-block; }
+.desktop #replayPanel { display: none; }
+.desktop.replayMode header { display: none; }
+.desktop.replayMode .rpBar { display: flex; }
+.rpBar { align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 0; }
+.rpBar h2 { margin: 0 8px 0 0; font-family: var(--display); font-size: 26px; letter-spacing: .02em; }
+.rpBar .sp { flex: 1; }
+#rpExit { font-weight: 600; border-color: var(--amber); }
+.desktop.replayMode .rpPick:not([hidden]) { display: flex; }
+.rpPick { position: absolute; inset: 0; z-index: 5; flex-direction: column; gap: 10px; padding: 18px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); overflow-y: auto; }
+.rpPick h3 { margin: 0; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rpPick .replays { max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.rpPick .replays button { background: var(--panel); }
 .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; font-size: 13px; }
 .log li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 6px; }
 .log .t { font: 400 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -196,12 +233,28 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 </head>
 <body>
 <div class="wrap">
+  <div class="rpBar" id="rpBar">
+    <button type="button" id="rpExit">← Exit</button>
+    <h2>Replays</h2>
+    <span class="sp"></span>
+    <span class="lbl" style="font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Speed</span>
+    <div class="speed" role="group" aria-label="Replay speed">
+      <button type="button" data-rs="0.25">¼×</button>
+      <button type="button" data-rs="0.5">½×</button>
+      <button type="button" data-rs="1" class="on">1×</button>
+      <button type="button" data-rs="2">2×</button>
+      <button type="button" data-rs="4">4×</button>
+    </div>
+    <button type="button" id="rpPause2" aria-pressed="false">Pause</button>
+    <button type="button" id="rpList">All battles</button>
+  </div>
   <header>
     <div>
       <h1>Last Nation Standing</h1>
       <div class="sub">Pick two countries, give them armies, and watch the front line move. Keep going until one rules the world.</div>
     </div>
     <div class="controls">
+      <button id="btnReplays" type="button">Replays</button>
       <button id="btnConquer" type="button">Conquer the world</button>
       <button id="btnAlly" type="button">Alliance</button>
       <button id="btnRandom" type="button">Random battle</button>
@@ -232,6 +285,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       <canvas id="battleCanvas"></canvas>
       <svg id="mapFront" role="img" aria-label="World map in the Robinson projection"></svg>
       <div class="pausedTag" id="pausedTag" hidden>PAUSED</div>
+      <div class="removeTag" id="removeTag" hidden>REMOVE MODE · click a country to sink it into the sea · Esc to stop</div>
+      <div class="rpPick" id="rpPick" hidden><h3>Recent battles · pick one to watch</h3><ol class="replays" id="replayList2"></ol></div>
       <div class="loading" id="loading">Loading map…</div>
       <div class="zoombar">
         <button type="button" id="zIn" aria-label="Zoom in">+</button>
@@ -252,6 +307,18 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     </div>
 
     <aside class="rail">
+      <form class="setup" id="storyForm" hidden>
+        <div class="card">
+          <div class="eyebrow" id="storyTitle">Sink a country</div>
+          <label class="conquerHelp" for="storyText">This is your story of it. Why did it sink? What happened to it? Write anything you like, or leave it empty.</label>
+          <textarea id="storyText" maxlength="600" placeholder="One night the ground began to shake..."></textarea>
+          <div class="conquerErr" id="storyErr" aria-live="polite"></div>
+          <div class="actions">
+            <button type="button" id="storyCancel">Cancel</button>
+            <button type="submit" class="primary">Sink it</button>
+          </div>
+        </div>
+      </form>
       <form class="setup" id="conquerForm" hidden>
         <div class="card">
           <div class="eyebrow">Conquer the world</div>
@@ -299,7 +366,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
         <h3>Battle</h3>
         <div id="battleBody"><div class="idle">Choose an attacker, then who it attacks, then set how many soldiers each side has. More soldiers means a better chance to win, but a country that is almost beaten can still turn the war around.</div></div>
       </section>
-      <section class="panel">
+      <section class="panel" id="replayPanel">
         <h3>Replays</h3>
         <div class="rpRow">
           <span class="lbl">Replay speed</span>
@@ -321,6 +388,16 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       <section class="panel">
         <h3>Biggest empires</h3>
         <ol class="board" id="board"></ol>
+      </section>
+      <section class="panel" id="seaPanel" hidden>
+        <h3>Sunken nations</h3>
+        <div class="shareNote" id="seaNote" hidden></div>
+        <ol class="stories" id="storyList"></ol>
+        <div class="shareRow">
+          <button type="button" id="btnShare">Share these stories</button>
+          <input id="shareLink" readonly hidden aria-label="Link to your stories">
+          <span class="shareNote" id="shareMsg" aria-live="polite"></span>
+        </div>
       </section>
       <section class="panel">
         <h3>War log</h3>
@@ -398,7 +475,9 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (!topoRef) return;
     const merged = e => (bv && e === bv.l ? bv.w : e);
     const own = g => merged(owner[geomIndex.get(g)]);
-    borderPath.attr('d', path(topojson.mesh(topoRef, topoRef.objects.countries, (a, b) => a === b || own(a) !== own(b))));
+    const sea = g => countries[geomIndex.get(g)].removed;
+    // Removed countries are sea now: no outline of their own, but the land next to them gets a new coastline.
+    borderPath.attr('d', path(topojson.mesh(topoRef, topoRef.objects.countries, (a, b) => a === b ? !sea(a) : !(sea(a) && sea(b)) && (sea(a) || sea(b) || own(a) !== own(b)))));
     drawAlliances();
   }
 
@@ -532,6 +611,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     });
 
     assignColors();
+    countries.forEach(c => { c.canPlay = c.playable; });
 
     landSel = gLand.selectAll('path').data(parts).join('path')
       .attr('d', p => p.d)
@@ -547,7 +627,9 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 
     $('loading').hidden = true;
     sizeCanvas();
+    const sharedHash = location.hash;
     newGame();
+    if (sharedHash.startsWith('#sea=')) { history.replaceState(null, '', location.href.split('#')[0] + sharedHash); loadSharedSea(); }
   }
 
   // A palette of 240 distinct colors (30 hues x 4 lightness levels x 2 strengths). Each country takes one,
@@ -593,11 +675,14 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 
   function newGame() {
     clearTimeout(autoTimer); setPaused(false);
-    if (replaying) { replaying = null; saved = null; gAlly.attr('display', null); $('rpStop').hidden = true; }
+    if (saved) { replaying = null; saved = null; document.body.classList.remove('replayMode'); $('rpPick').hidden = true; $('rpStop').hidden = true; }
     playSeq++; replays.length = 0; updateReplays();
     conquest = null; $('conquerForm').hidden = true;
+    stories = []; pendingSink = null; $('storyForm').hidden = true; updateStories('');
+    if (location.hash.startsWith('#sea=')) history.replaceState(null, '', location.href.split('#')[0]);
     bv = null; drawBattle();
     owner = countries.map(c => c.i);
+    setRemoved(new Set());
     army = new Map(countries.filter(c => c.playable).map(c => [c.i, c.base]));
     alive = new Set(countries.filter(c => c.playable).map(c => c.i));
     alliances = new Map(); allyOf = new Map(); allyCount = 0; setAllyButton(false);
@@ -612,12 +697,15 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   function paint() {
     const inB = e => bv && (e === bv.w || e === bv.l);
     landSel
+      .classed('ice', p => !countries[p.c].playable && !countries[p.c].removed)
+      .classed('sea', p => !!countries[p.c].removed)
       .attr('fill', p => countries[p.c].playable ? color(owner[p.c]) : null)
       .attr('stroke', p => countries[p.c].playable ? color(owner[p.c]) : null)
       .classed('inbattle', p => inB(owner[p.c]))
       .classed('selA', p => selA != null && owner[p.c] === selA)
       .classed('selB', p => selB != null && owner[p.c] === selB);
     dotSel
+      .style('display', d => countries[d.c].playable ? null : 'none')
       .attr('fill', d => color(owner[d.c]))
       .classed('selA', d => selA != null && owner[d.c] === selA)
       .classed('selB', d => selB != null && owner[d.c] === selB);
@@ -647,9 +735,12 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       hint.textContent = 'Then press Fight!';
     } else if (phase === 'battle') {
       chip.textContent = 'Battle'; txt.textContent = `${name(selA)} attacks ${name(selB)}`; hint.textContent = '';
+    } else if (phase === 'replayMenu') {
+      chip.textContent = 'Replays'; txt.textContent = 'Pick a battle to watch again';
+      hint.textContent = 'Press Exit at the top left to go back to the war.';
     } else if (phase === 'replay') {
       chip.textContent = 'Replay'; txt.textContent = `Battle #${replaying.n}: ${name(replaying.a)} attacks ${name(replaying.b)}`;
-      hint.textContent = 'Change the replay speed or stop it in the Replays panel.';
+      hint.textContent = DESKTOP ? 'Press Exit at the top left to go back to the war.' : 'Change the replay speed or stop it in the Replays panel.';
     } else if (phase === 'over') {
       chip.textContent = 'Game over'; txt.textContent = `${name([...alive][0])} rules the world`; hint.textContent = 'Press Play again for a new war.';
     }
@@ -684,6 +775,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   function hideTip() { $('tip').hidden = true; }
 
   function onPick(c) {
+    if (removeMode) { if (countries[c].playable) askStory(owner[c]); return; }
     if (!countries[c].playable || auto) return;
     if (!['pickA', 'pickB', 'allyA', 'allyB'].includes(phase)) return;
     const e = owner[c];
@@ -827,7 +919,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('setup').hidden = true; selA = selB = null; phase = 'pickA'; paint(); setPrompt();
   }
   $('btnCancel').onclick = cancelSetup;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (replaying) stopReplay(false); else cancelSetup(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('storyForm').hidden) closeStory(); else if (removeMode) setRemoveMode(false); else if (saved) stopReplay(false); else cancelSetup(); } });
 
   // ---------- front-line battle grid ----------
   let DIST = null, QUEUE = null, NOISE = null, NW = 0;
@@ -1054,51 +1146,91 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
 
   // ---------- replays ----------
+  const DESKTOP = !!window.DESKTOP_APP;
+  if (DESKTOP) document.body.classList.add('desktop');
   const replays = [];
   let saved = null;
-  function saveReplay(rec) { replays.unshift(rec); if (replays.length > 15) replays.pop(); updateReplays(); }
+  function saveReplay(rec) { replays.unshift(rec); if (replays.length > (DESKTOP ? 40 : 15)) replays.pop(); updateReplays(); }
   function updateReplays() {
-    const list = $('replayList');
-    if (!replays.length) { list.innerHTML = '<li class="idle">Every battle is saved here. Click one to watch it again.</li>'; return; }
-    list.innerHTML = replays.map((r, k) => {
-      const f = countries[r.w].flag ? `<img class="fl" alt="" src="${countries[r.w].flag}">` : '<span></span>';
-      const what = `${esc(name(r.w))} ${r.comeback ? 'made a comeback on' : 'took'} ${esc(name(r.l))}`;
-      return `<li><button type="button" data-k="${k}"${replaying === r ? ' class="on"' : ''} aria-label="Watch battle ${r.n} again: ${what}">` +
-        `<span class="t">#${r.n}</span>${f}<span class="nm">${what}</span><span class="play">▶</span></button></li>`;
-    }).join('');
+    const html = !replays.length ? '<li class="idle">Every battle is saved here. Fight a battle, then come back to watch it again.</li>' :
+      replays.map((r, k) => {
+        const f = countries[r.w].flag ? `<img class="fl" alt="" src="${countries[r.w].flag}">` : '<span></span>';
+        const what = `${esc(name(r.w))} ${r.comeback ? 'made a comeback on' : 'took'} ${esc(name(r.l))}`;
+        return `<li><button type="button" data-k="${k}"${replaying === r ? ' class="on"' : ''} aria-label="Watch battle ${r.n} again: ${what}">` +
+          `<span class="t">#${r.n}</span>${f}<span class="nm">${what}</span><span class="play">▶</span></button></li>`;
+      }).join('');
+    $('replayList').innerHTML = html; $('replayList2').innerHTML = html;
   }
-  $('replayList').onclick = ev => { const btn = ev.target.closest('button[data-k]'); if (btn) startReplay(replays[+btn.dataset.k]); };
+  const onListClick = ev => { const btn = ev.target.closest('button[data-k]'); if (btn) startReplay(replays[+btn.dataset.k]); };
+  $('replayList').onclick = onListClick; $('replayList2').onclick = onListClick;
 
-  // A replay shows the map as it was before that battle, plays the battle again, then puts everything back.
-  async function startReplay(rec) {
-    if (replaying) stopReplay(false);
-    if (!['pickA', 'pickB', 'setup', 'allyA', 'allyB', 'over'].includes(phase)) return; // wait until the current battle ends
+  // Remember the war as it is now, so leaving the replays puts everything back.
+  function enterReplay() {
+    if (saved) return true;
+    if (!['pickA', 'pickB', 'setup', 'allyA', 'allyB', 'over'].includes(phase)) return false; // a battle is still being fought
     clearTimeout(autoTimer); clock();
-    saved = { owner, alive, phase: phase === 'over' ? 'over' : 'pickA', victory: !$('victory').hidden };
-    $('setup').hidden = true; $('victory').hidden = true; setAllyButton(false);
-    replaying = rec; owner = rec.owner.slice(); alive = new Set(rec.alive);
-    selA = rec.a; selB = rec.b; phase = 'replay';
-    gAlly.attr('display', 'none');
-    paint(); drawBorders(); drawFlags(); setPrompt(); updateReplays();
-    $('rpStop').hidden = false;
+    saved = { owner, alive, alliances, allyOf, removed: removedSet(), phase: phase === 'over' ? 'over' : 'pickA', victory: !$('victory').hidden,
+      log: $('log').innerHTML };
+    $('setup').hidden = true; $('conquerForm').hidden = true; $('victory').hidden = true; setAllyButton(false);
+    if (DESKTOP) document.body.classList.add('replayMode');
+    return true;
+  }
+  // Show the map and side panels exactly as they were just before that battle.
+  function showRecState(rec) {
+    setRemoved(rec.removed || new Set());
+    owner = rec.owner.slice(); alive = new Set(rec.alive);
+    alliances = rec.alliances; allyOf = rec.allyOf;
+    $('allyList').innerHTML = rec.rail.allies; $('board').innerHTML = rec.rail.board; $('log').innerHTML = rec.rail.log;
+    $('leftCount').textContent = alive.size;
+    selA = rec.a; selB = rec.b;
+    paint(); drawBorders(); drawFlags();
+  }
+  function showPicker() {
+    playSeq++; bv = null; drawBattle();
+    replaying = null; phase = 'replayMenu';
+    if (saved) { setRemoved(saved.removed); owner = saved.owner; alive = saved.alive; alliances = saved.alliances; allyOf = saved.allyOf; $('log').innerHTML = saved.log; }
+    selA = selB = null;
+    paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); updateReplays();
+    $('battleBody').innerHTML = '<div class="idle">Pick a battle to watch it again.</div>';
+    $('rpPick').hidden = false;
+  }
+  function openReplays() {
+    if (!enterReplay()) { say('Wait for this battle to finish, then open Replays.'); return; }
+    showPicker();
+  }
+  async function startReplay(rec) {
+    if (!enterReplay()) return;
+    if (replaying) { playSeq++; bv = null; }
+    replaying = rec; phase = 'replay';
+    $('rpPick').hidden = true; $('rpStop').hidden = false;
+    showRecState(rec); setPrompt(); updateReplays();
     const done = await playBattle(rec);
     if (replaying !== rec) return;
     if (done) { say('Replay finished.'); await wait(T(1400)); }
-    if (replaying === rec) stopReplay(true);
+    if (replaying !== rec) return;
+    if (DESKTOP) showPicker(); else stopReplay(true);
   }
+  // Leave replays and go back to the war where it was.
   function stopReplay(finished) {
-    if (!replaying) return;
+    if (!saved) return;
     playSeq++; bv = null; drawBattle(); clock();
     replaying = null;
-    owner = saved.owner; alive = saved.alive; phase = saved.phase; selA = selB = null;
-    gAlly.attr('display', null);
-    paint(); drawBorders(); updateBoard(); setPrompt(); updateReplays();
+    setRemoved(saved.removed);
+    owner = saved.owner; alive = saved.alive; alliances = saved.alliances; allyOf = saved.allyOf; phase = saved.phase;
+    $('log').innerHTML = saved.log;
+    selA = selB = null;
+    document.body.classList.remove('replayMode'); $('rpPick').hidden = true;
+    paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); updateReplays();
     $('rpStop').hidden = true;
-    $('battleBody').innerHTML = `<div class="idle">${finished ? 'Replay finished.' : 'Replay stopped.'} The war carries on from where it was.</div>`;
+    $('battleBody').innerHTML = `<div class="idle">${finished ? 'Replay finished.' : 'Left the replays.'} The war carries on from where it was.</div>`;
     if (saved.victory) $('victory').hidden = false;
     saved = null;
     if (auto && phase === 'pickA') scheduleAuto();
   }
+  $('btnReplays').onclick = openReplays;
+  $('rpExit').onclick = () => stopReplay(false);
+  $('rpList').onclick = () => { if (saved) showPicker(); };
+  $('rpPause2').onclick = () => setPaused(!paused);
 
   async function battle(a, b, solA, solB) {
     army.set(a, solA); army.set(b, solB);
@@ -1113,7 +1245,9 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const supW = w === a ? supA : supB, supL = w === a ? supB : supA;
     // Everything needed to show this battle again later as a replay.
     const rec = { n: turn + 1, a, b, solA, solB, supA, supB, hasA: alliesOf(a).length > 0, hasB: alliesOf(b).length > 0,
-      pa: Math.round(p * 100), w, l, favoriteWon, comeback, sW, sL, owner: owner.slice(), alive: new Set(alive) };
+      pa: Math.round(p * 100), w, l, favoriteWon, comeback, sW, sL, owner: owner.slice(), alive: new Set(alive), removed: removedSet(),
+      alliances: new Map([...alliances].map(([k, al]) => [k, { ...al, members: new Set(al.members) }])), allyOf: new Map(allyOf),
+      rail: { allies: $('allyList').innerHTML, board: $('board').innerHTML, log: $('log').innerHTML } };
     if (comeback) {
       rec.reinf = Math.round(sW * rand(.4, .9) + sL * rand(.1, .3));
       rec.reason = pick(REASONS);
@@ -1261,12 +1395,13 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('btnPause').classList.toggle('on', p);
     $('btnPause').setAttribute('aria-pressed', p);
     $('btnPause').textContent = p ? 'Resume' : 'Pause';
+    $('rpPause2').textContent = p ? 'Resume' : 'Pause'; $('rpPause2').classList.toggle('on', p); $('rpPause2').setAttribute('aria-pressed', p);
     $('pausedTag').hidden = !p;
     if (!p && auto && phase === 'pickA') scheduleAuto();
   }
   $('btnPause').onclick = () => setPaused(!paused);
   document.addEventListener('keydown', e => {
-    if (e.target.closest('input, textarea, select')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (e.key === 'p' || e.key === 'P') { e.preventDefault(); setPaused(!paused); }
   });
   $('btnRandom').onclick = randomBattle;
@@ -1281,10 +1416,138 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
   $('btnAuto').onclick = () => setAuto(!auto);
 
+  // ---------- secret remove mode ----------
+  // Type the word "erase" anywhere (not in a text box) to turn it on or off. Nothing on screen points to it.
+  let removeMode = false, typed = '';
+  function removedSet() { return new Set(countries.filter(c => c.removed).map(c => c.i)); }
+  function setRemoved(set) { countries.forEach(c => { c.removed = set.has(c.i); c.playable = c.canPlay && !c.removed; }); }
+  function setRemoveMode(on) {
+    removeMode = on;
+    $('removeTag').hidden = !on;
+    $('mapbox').classList.toggle('removing', on);
+  }
+  document.addEventListener('keydown', e => {
+    if ((e.target.closest && e.target.closest('input, textarea, select')) || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'erase') { typed = ''; if (phase !== 'replay' && phase !== 'replayMenu') setRemoveMode(!removeMode); }
+  });
+  // Wipe a nation and everything it owns off the map. Its land becomes empty, and the war goes on without it.
+  function removeNation(e, story = '') {
+    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over') return;
+    if (phase === 'battle' && (e === selA || e === selB)) {
+      $('removeTag').textContent = `${name(e)} is in a battle right now. Wait for it to end.`;
+      setTimeout(() => { $('removeTag').textContent = 'REMOVE MODE · click a country to sink it into the sea · Esc to stop'; }, 2200);
+      return;
+    }
+    hideTip();
+    owner.forEach((o, i) => { if (o === e && countries[i].canPlay) { countries[i].removed = true; countries[i].playable = false; } });
+    alive.delete(e); army.delete(e);
+    const fallen = leaveAlliance(e);
+    logLine(sankLine(name(e), story), 'cb');
+    stories.unshift({ e, name: name(e), text: story }); updateStories();
+    if (fallen && fallen.gone) logLine(`The ${fallen.name} has fallen apart`, 'al');
+    if (conquest === e) { conquest = null; logLine(`${name(e)}'s conquest is over.`, 'cb'); setAuto(false); }
+    if (phase === 'setup' && (e === selA || e === selB)) { $('setup').hidden = true; }
+    if (['pickB', 'setup', 'allyB'].includes(phase) && (e === selA || e === selB)) { selA = selB = null; phase = phase === 'allyB' ? 'allyA' : 'pickA'; }
+    paint(); drawBorders(); updateAllies(); updateBoard();
+    if (phase !== 'battle') checkLastAlliance();
+    if (alive.size <= 1 && phase !== 'battle') {
+      setRemoveMode(false); setAuto(false);
+      phase = 'over'; setPrompt();
+      if (alive.size === 1) showVictory([...alive][0]);
+      return;
+    }
+    setPrompt();
+  }
+
+  // ---------- stories of the sunken nations ----------
+  let stories = [], pendingSink = null, pausedBefore = false;
+  const SITE = 'https://setieldey.github.io/last-nation-standing/';
+  const sankLine = (n, t) => t ? `${n} sank into the sea: “${t.length > 140 ? t.slice(0, 140) + '…' : t}”` : `${n} sank into the sea`;
+  function blocked(e) {
+    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over') return 'gone';
+    if (phase === 'battle' && (e === selA || e === selB)) return 'battle';
+    return null;
+  }
+  function askStory(e) {
+    const why = blocked(e);
+    if (why === 'battle') { removeNation(e); return; } // shows the "wait for the battle" message
+    if (why) return;
+    hideTip();
+    pendingSink = e;
+    $('storyTitle').textContent = `Sink ${name(e)}`;
+    if (!$('storyForm').hidden) { $('storyText').focus(); return; }
+    pausedBefore = paused; setPaused(true); // the war waits while you write
+    $('conquerForm').hidden = true;
+    $('storyText').value = ''; $('storyErr').textContent = '';
+    $('storyForm').hidden = false;
+    $('storyForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('storyText').focus();
+  }
+  function closeStory() {
+    $('storyForm').hidden = true; pendingSink = null;
+    if (!pausedBefore) setPaused(false);
+  }
+  $('storyCancel').onclick = closeStory;
+  $('storyForm').onsubmit = ev => {
+    ev.preventDefault();
+    const e = pendingSink;
+    if (e == null) return;
+    if (blocked(e)) { $('storyErr').textContent = `${name(e)} can't be sunk right now.`; return; }
+    const text = $('storyText').value.trim().slice(0, 600);
+    closeStory();
+    removeNation(e, text);
+  };
+  $('storyText').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) $('storyForm').requestSubmit(); });
+
+  function updateStories(note) {
+    $('seaPanel').hidden = !stories.length;
+    if (note !== undefined) { $('seaNote').textContent = note || ''; $('seaNote').hidden = !note; }
+    $('storyList').innerHTML = stories.map(st => {
+      const c = countries[st.e];
+      const f = c && c.flag ? `<img class="fl" alt="" src="${c.flag}">` : '';
+      return `<li><div class="who">${f}<span>${esc(st.name)}</span></div>` +
+        (st.text ? `<q>${esc(st.text)}</q>` : '<span class="none">No story was told.</span>') + '</li>';
+    }).join('');
+    $('shareLink').hidden = true; $('shareMsg').textContent = '';
+  }
+  // The whole sunken world and its stories fit inside the link, so anyone who opens it sees them.
+  function shareUrl() {
+    const data = { v: 1, r: [...removedSet()], s: stories.slice().reverse().map(st => [st.e, st.text]) };
+    const base = DESKTOP || location.protocol === 'file:' ? SITE : location.href.split('#')[0];
+    return base + '#sea=' + encodeURIComponent(JSON.stringify(data));
+  }
+  $('btnShare').onclick = async () => {
+    const url = shareUrl();
+    const box = $('shareLink'); box.value = url; box.hidden = false; box.focus(); box.select();
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (err) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+    $('shareMsg').textContent = ok ? 'Link copied! Anyone who opens it sees your sunken world and reads your stories.'
+      : 'Copy this link and send it to anyone. They will see your sunken world and read your stories.';
+  };
+  // Opening a shared link: sink the same land and show the same stories.
+  function loadSharedSea() {
+    const m = location.hash.match(/^#sea=(.+)$/);
+    if (!m) return;
+    let data;
+    try { data = JSON.parse(decodeURIComponent(m[1])); } catch (err) { return; }
+    if (!data || !Array.isArray(data.r)) return;
+    const gone = new Set(data.r.filter(i => countries[i] && countries[i].canPlay));
+    if (!gone.size) return;
+    setRemoved(gone);
+    gone.forEach(i => { alive.delete(i); army.delete(i); });
+    stories = (Array.isArray(data.s) ? data.s : [])
+      .filter(x => Array.isArray(x) && countries[x[0]])
+      .map(([e, t]) => ({ e, name: countries[e].name, text: String(t || '').slice(0, 600) })).reverse();
+    stories.slice().reverse().forEach(st => logLine(sankLine(st.name, st.text), 'cb'));
+    updateStories('Someone sank these nations and told their stories. The war goes on in the world they left behind.');
+    paint(); drawBorders(); updateBoard(); setPrompt();
+  }
+
   // ---------- conquer the world mode ----------
   let conquest = null; // the one country that does all the attacking
   function openConquer() {
-    if (replaying) stopReplay(false);
+    if (saved) stopReplay(false);
     $('countryNames').innerHTML = countries.filter(c => c.playable).map(c => c.name).sort()
       .map(n => `<option value="${esc(n)}"></option>`).join('');
     $('setup').hidden = true; $('conquerErr').textContent = '';
@@ -1315,9 +1578,9 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     clock(); speed = +b.dataset.speed;
     document.querySelectorAll('#speedMain button').forEach(x => x.classList.toggle('on', x === b));
   });
-  document.querySelectorAll('#rpSpeed button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => {
     clock(); replaySpeed = +b.dataset.rs;
-    document.querySelectorAll('#rpSpeed button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-rs]').forEach(x => x.classList.toggle('on', +x.dataset.rs === replaySpeed));
   });
   $('rpStop').onclick = () => stopReplay(false);
   $('btnNew').onclick = newGame;
