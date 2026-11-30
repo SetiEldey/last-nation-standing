@@ -156,6 +156,50 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .shareRow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 #shareLink { flex: 1 1 100%; font: 400 12px var(--mono); color: var(--fg); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; box-sizing: border-box; }
 .shareNote { font-size: 12px; color: var(--muted); }
+/* Make your own country */
+#makerForm .card { border-color: #6fd08c; }
+#makerForm .eyebrow { color: #8fe0a8; }
+.mkWrap { display: flex; flex-direction: column; gap: 10px; }
+.mkWrap[hidden] { display: none; }
+.mk { display: flex; flex-direction: column; gap: 6px; padding-top: 9px; border-top: 1px solid var(--line); }
+.mkWrap h4 { margin: 0; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mk .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mk input[type=text], .mk input[type=number], .mk select { font: 500 14px inherit; font-family: inherit; color: var(--fg); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 0; flex: 1 1 120px; box-sizing: border-box; }
+.mk input:focus, .mk select:focus { outline: 2px solid #6fd08c; outline-offset: 1px; }
+.mk input[type=color] { width: 34px; height: 30px; padding: 1px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); flex: none; cursor: pointer; }
+.mk input[type=range] { width: 100%; }
+.mk .tool.on { background: #6fd08c; color: #08130c; border-color: #6fd08c; font-weight: 600; }
+.mkWrap .small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.states { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.states li { display: flex; gap: 6px; align-items: center; }
+.states .num { font: 500 11px var(--mono); color: var(--muted); width: 16px; flex: none; }
+.states .x { padding: 4px 10px; flex: none; }
+#flagCanvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); cursor: crosshair; touch-action: none; background: #fff; display: block; }
+.pat { display: flex; flex-wrap: wrap; gap: 4px; }
+.pat button, .mk .stamp { padding: 4px 8px; font-size: 12px; }
+.mk .stamp { font-size: 14px; line-height: 1; }
+.rcHead { display: flex; gap: 10px; align-items: center; }
+.rcHead img { width: 60px; height: 40px; border-radius: 3px; box-shadow: 0 0 0 1px var(--line); flex: none; object-fit: fill; }
+.rcHead .t { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.rcHead .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rcBar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #34444c; }
+.rcBar i { display: block; height: 100%; transition: width .1s linear; }
+.rcNums { display: flex; justify-content: space-between; gap: 8px; font: 500 12px var(--mono); }
+.rcVerdict { font-weight: 600; font-size: 15px; min-height: 1.2em; }
+.rcList { list-style: none; margin: 0; padding: 0; max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+.rcList li { display: grid; grid-template-columns: 20px 1fr; gap: 1px 8px; align-items: center; font-size: 13px; }
+.rcList img { width: 18px; height: 13.5px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+.rcList small { grid-column: 2; color: var(--muted); font-size: 11.5px; }
+.mkWrap .yes { color: #5fd38d; } .mkWrap .no { color: #ff7b7b; }
+.drawPad { fill: transparent; cursor: crosshair; }
+.drawPad.cap { cursor: copy; }
+.draft path.st { fill-opacity: .92; stroke: #fff; stroke-width: 1.2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.draft path.line { fill: none; stroke: #fff; stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.customEdge { fill: none; stroke: var(--bg); stroke-width: .9; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.cap { pointer-events: none; }
+.cap path { fill: #ffd34d; stroke: #1a1200; stroke-width: .8; }
+.cap text { font: 600 9px var(--mono); fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 2.5px; }
 .conquerErr { font-size: 12px; color: var(--red); min-height: 1em; margin-top: 4px; }
 .setup .actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -256,6 +300,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     <div class="controls">
       <button id="btnReplays" type="button">Replays</button>
       <button id="btnConquer" type="button">Conquer the world</button>
+      <button id="btnMake" type="button">Make a country</button>
       <button id="btnAlly" type="button">Alliance</button>
       <button id="btnRandom" type="button">Random battle</button>
       <button id="btnAuto" type="button" aria-pressed="false">Auto battle</button>
@@ -307,6 +352,66 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     </div>
 
     <aside class="rail">
+      <form class="setup" id="makerForm" hidden autocomplete="off">
+        <div class="card">
+          <div id="mkEdit" class="mkWrap">
+            <div class="eyebrow">Make your own country</div>
+            <div class="mk">
+              <h4>Name and map color</h4>
+              <div class="row"><input type="text" id="mkName" maxlength="30" placeholder="Your country's name" aria-label="Country name"><input type="color" id="mkColor" aria-label="Map color" title="Map color"></div>
+            </div>
+            <div class="mk">
+              <h4>Land and states</h4>
+              <div class="row"><button type="button" class="tool" id="mkDraw">Draw land</button><button type="button" class="tool" id="mkCap">Place capital</button><button type="button" id="mkUndo">Undo</button></div>
+              <div class="small">Hold the mouse down and draw on the map. Every shape is a state. Draw anywhere, even over other countries: the land you cover becomes yours. Scroll on the map to zoom in.</div>
+              <ol class="states" id="mkStates"></ol>
+            </div>
+            <div class="mk">
+              <h4>Capital</h4>
+              <div class="row"><input type="text" id="mkCapName" maxlength="30" placeholder="Capital city name" aria-label="Capital city name"></div>
+            </div>
+            <div class="mk">
+              <h4>Government</h4>
+              <div class="row"><select id="mkGov" aria-label="Government"></select><input type="text" id="mkLeader" maxlength="40" aria-label="Leader's name"></div>
+            </div>
+            <div class="mk">
+              <h4>Army</h4>
+              <div class="row"><input type="number" id="mkArmy" min="1" max="99999999" aria-label="Soldiers"><span class="small">soldiers</span></div>
+              <input type="range" id="mkArmyR" min="0" max="1000" aria-label="Soldiers">
+            </div>
+            <div class="mk">
+              <h4>Flag</h4>
+              <canvas id="flagCanvas" width="300" height="200" aria-label="Your flag. Draw on it with the brush."></canvas>
+              <div class="pat" id="mkPat">
+                <button type="button" data-pat="plain">Plain</button><button type="button" data-pat="h2">2 stripes</button><button type="button" data-pat="h3">3 stripes</button><button type="button" data-pat="v3">3 columns</button>
+                <button type="button" data-pat="cross">Cross</button><button type="button" data-pat="diag">Diagonal</button><button type="button" data-pat="tri">Triangle</button><button type="button" data-pat="circle">Circle</button>
+              </div>
+              <div class="row small">Pattern colors <input type="color" id="fc1" aria-label="Pattern color 1"><input type="color" id="fc2" aria-label="Pattern color 2"><input type="color" id="fc3" aria-label="Pattern color 3"></div>
+              <div class="row small">Brush <input type="color" id="brushColor" value="#ffffff" aria-label="Brush color">
+                <select id="brushSize" aria-label="Brush size" style="flex:0 1 90px"><option value="2">Thin</option><option value="5" selected>Medium</option><option value="11">Thick</option><option value="22">Huge</option></select>
+                <button type="button" class="stamp" data-stamp="star" aria-label="Stamp a star">★</button><button type="button" class="stamp" data-stamp="moon" aria-label="Stamp a moon">☾</button><button type="button" class="stamp" data-stamp="sun" aria-label="Stamp a sun">☀</button></div>
+              <div class="small">Pick a pattern, then draw on the flag with the brush. The ★ ☾ ☀ buttons stamp a shape in the brush color. A pattern paints over the whole flag.</div>
+            </div>
+            <div class="mk">
+              <h4>Language</h4>
+              <div class="row"><input type="text" id="mkLang" maxlength="30" placeholder="Language name" aria-label="Language name"><input type="text" id="mkHello" maxlength="30" placeholder="How you say hello" aria-label="How you say hello in your language"></div>
+            </div>
+            <div class="conquerErr" id="mkErr" aria-live="polite"></div>
+            <div class="actions"><button type="button" id="mkCancel">Cancel</button><button type="button" class="primary" id="mkAsk">Ask the world →</button></div>
+          </div>
+          <div id="mkRecog" class="mkWrap" hidden>
+            <div class="eyebrow">Does the world recognize you?</div>
+            <div class="rcHead"><img id="rcFlag" alt="Your flag"><div><div class="t" id="rcTitle"></div><div class="s" id="rcSub"></div></div></div>
+            <div class="rcBar"><i id="rcBarY" style="background:#2f9e5b"></i><i id="rcBarN" style="background:#b8383d"></i></div>
+            <div class="rcNums"><span class="yes" id="rcYesN"></span><span id="rcWait" class="small"></span><span class="no" id="rcNoN"></span></div>
+            <div class="rcVerdict" id="rcVerdict" aria-live="polite"></div>
+            <div class="small" id="rcTaken"></div>
+            <h4 class="yes">Recognize you</h4><ol class="rcList" id="rcYes"></ol>
+            <h4 class="no">Refuse</h4><ol class="rcList" id="rcNo"></ol>
+            <div class="actions"><button type="button" id="mkBack">← Back to editing</button><button type="button" class="primary" id="mkWar">Go to war!</button></div>
+          </div>
+        </div>
+      </form>
       <form class="setup" id="storyForm" hidden>
         <div class="card">
           <div class="eyebrow" id="storyTitle">Sink a country</div>
@@ -464,6 +569,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   backRoot.append('path').datum(d3.geoGraticule10()).attr('class', 'grat').attr('d', path);
   const gLand = frontRoot.append('g');
   const borderPath = frontRoot.append('path').attr('class', 'borders');
+  const gCustom = frontRoot.append('g'), gCustomEdge = frontRoot.append('path').attr('class', 'customEdge');
   const gAlly = frontRoot.append('g');
   const gDots = frontRoot.append('g');
   const gFlags = frontRoot.append('g').attr('class', 'flags');
@@ -478,6 +584,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const sea = g => countries[geomIndex.get(g)].removed;
     // Removed countries are sea now: no outline of their own, but the land next to them gets a new coastline.
     borderPath.attr('d', path(topojson.mesh(topoRef, topoRef.objects.countries, (a, b) => a === b ? !sea(a) : !(sea(a) && sea(b)) && (sea(a) || sea(b) || own(a) !== own(b)))));
+    drawCustomEdge();
     drawAlliances();
   }
 
@@ -509,7 +616,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       zt = e.transform;
       backRoot.attr('transform', zt); frontRoot.attr('transform', zt);
       if (dotSel) dotSel.attr('r', DOT_R / zt.k);
-      scaleFlags();
+      scaleFlags(); scaleMarks();
       drawBattle();
     });
   front.call(zoom).on('dblclick.zoom', null);
@@ -597,7 +704,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       polys.forEach(p => {
         const geo = { type: 'Polygon', coordinates: p };
         const d = path(geo); if (!d) return;
-        const part = { c: i, d, cent: path.centroid(geo), px: Math.abs(path.area(geo)) };
+        const part = { c: i, d, cent: path.centroid(geo), px: Math.abs(path.area(geo)), bb: path.bounds(geo) };
         parts.push(part); countries[i].parts.push(part); countries[i].px += part.px;
       });
     });
@@ -625,6 +732,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       .on('mousemove', (ev, d) => showTip(ev, d.c))
       .on('mouseleave', hideTip);
 
+    rememberBase();
     $('loading').hidden = true;
     sizeCanvas();
     const sharedHash = location.hash;
@@ -678,6 +786,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (saved) { replaying = null; saved = null; document.body.classList.remove('replayMode'); $('rpPick').hidden = true; $('rpStop').hidden = true; }
     playSeq++; replays.length = 0; updateReplays();
     conquest = null; $('conquerForm').hidden = true;
+    closeMaker(); clearCustom();
     stories = []; pendingSink = null; $('storyForm').hidden = true; updateStories('');
     if (location.hash.startsWith('#sea=')) history.replaceState(null, '', location.href.split('#')[0]);
     bv = null; drawBattle();
@@ -695,6 +804,11 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
 
   function paint() {
+    if (phase === 'recog' && recogView) {
+      landSel.attr('fill', p => recFill(p.c)).attr('stroke', p => recFill(p.c));
+      dotSel.attr('fill', d => recFill(d.c));
+      return;
+    }
     const inB = e => bv && (e === bv.w || e === bv.l);
     landSel
       .classed('ice', p => !countries[p.c].playable && !countries[p.c].removed)
@@ -741,6 +855,12 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     } else if (phase === 'replay') {
       chip.textContent = 'Replay'; txt.textContent = `Battle #${replaying.n}: ${name(replaying.a)} attacks ${name(replaying.b)}`;
       hint.textContent = DESKTOP ? 'Press Exit at the top left to go back to the war.' : 'Change the replay speed or stop it in the Replays panel.';
+    } else if (phase === 'make') {
+      chip.textContent = 'New country'; txt.textContent = 'Draw your country on the map';
+      hint.textContent = 'Hold the mouse down and draw. Every shape is a state. Draw over other countries to take their land.';
+    } else if (phase === 'recog') {
+      chip.textContent = 'Recognition'; txt.textContent = `Does the world recognize ${draft ? draft.name : 'you'}?`;
+      hint.textContent = 'Green says yes, red says no. Point at a country to see why.';
     } else if (phase === 'over') {
       chip.textContent = 'Game over'; txt.textContent = `${name([...alive][0])} rules the world`; hint.textContent = 'Press Play again for a new war.';
     }
@@ -761,6 +881,15 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (!countries[c].playable) { hideTip(); return; }
     const [x, y] = d3.pointer(ev, $('mapbox'));
     const o = owner[c], tip = $('tip');
+    if (phase === 'recog' && recogView) {
+      const v = recogView, r = v.res.find(x => x.e === o);
+      tip.textContent = name(o);
+      const sm = document.createElement('small');
+      sm.textContent = v.annexed.has(c) ? `Taken over by ${draft.name}` : !r || v.rank.get(o) >= v.shown ? 'Still deciding…' : (r.ok ? '✔ Recognizes you: ' : '✘ Refuses: ') + r.why;
+      tip.append(sm);
+      tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
+      return;
+    }
     // Conquered land goes by its conqueror's name.
     tip.textContent = name(o);
     const sm = document.createElement('small');
@@ -769,12 +898,22 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     tip.append(sm);
     const al = alliances.get(allyOf.get(o));
     if (al) { const s2 = document.createElement('small'); s2.style.color = al.color; s2.textContent = `Member of the ${al.name}`; tip.append(s2); }
+    const line = (text, col) => { const s3 = document.createElement('small'); s3.textContent = text; if (col) s3.style.color = col; tip.append(s3); };
+    if (countries[c].custom && countries[c].stateName) line(`State: ${countries[c].stateName}`);
+    const info = countries[o].info;
+    if (info) {
+      line(`${info.title} · Capital: ${info.capital.name}`);
+      line(`${info.gov}${info.leader ? ` · ${info.leaderTitle} ${info.leader}` : ''} · Speaks ${info.lang}`);
+    }
+    if (myNation != null && recogSet && o !== myNation && alive.has(myNation))
+      line(recogSet.has(o) ? `Recognizes ${name(myNation)}` : `Does not recognize ${name(myNation)}`, recogSet.has(o) ? '#5fd38d' : '#ff7b7b');
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
     tip.hidden = false;
   }
   function hideTip() { $('tip').hidden = true; }
 
   function onPick(c) {
+    if (phase === 'make' || phase === 'recog') return;
     if (removeMode) { if (countries[c].playable) askStory(owner[c]); return; }
     if (!countries[c].playable || auto) return;
     if (!['pickA', 'pickB', 'allyA', 'allyB'].includes(phase)) return;
@@ -953,6 +1092,13 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       parts.forEach(p => { if (owner[p.c] === e) rctx.fill(p.p2d || (p.p2d = new Path2D(p.d))); });
     };
     drawSide(w, '#ff0000'); drawSide(l, '#00ff00');
+    parts.forEach(p => {
+      if (!p.custom) return;
+      const o = owner[p.c];
+      rctx.globalCompositeOperation = o === w || o === l ? 'source-over' : 'destination-out';
+      rctx.fillStyle = o === w ? '#ff0000' : o === l ? '#00ff00' : '#000';
+      rctx.fill(p.p2d || (p.p2d = new Path2D(p.d)));
+    });
     rctx.globalCompositeOperation = 'source-over';
     const data = rctx.getImageData(0, 0, GW, GH).data;
     const cellsW = [], cellsL = [];
@@ -1379,7 +1525,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('setup').hidden = true;
     const near = empireNeighbors(a).filter(x => !alliedTogether(a, x));
     const pool = near.length ? near : list.filter(x => x !== a && !alliedTogether(a, x));
-    const b = phase === 'setup' ? selB : pick(pool);
+    const b = phase === 'setup' ? selB : pickTarget(a, pool);
     battle(a, b, army.get(a), army.get(b));
   }
 
@@ -1429,11 +1575,11 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   document.addEventListener('keydown', e => {
     if ((e.target.closest && e.target.closest('input, textarea, select')) || e.key.length !== 1) return;
     typed = (typed + e.key.toLowerCase()).slice(-5);
-    if (typed === 'erase') { typed = ''; if (phase !== 'replay' && phase !== 'replayMenu') setRemoveMode(!removeMode); }
+    if (typed === 'erase') { typed = ''; if (!['replay', 'replayMenu', 'make', 'recog'].includes(phase)) setRemoveMode(!removeMode); }
   });
   // Wipe a nation and everything it owns off the map. Its land becomes empty, and the war goes on without it.
   function removeNation(e, story = '') {
-    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over') return;
+    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over' || phase === 'make' || phase === 'recog') return;
     if (phase === 'battle' && (e === selA || e === selB)) {
       $('removeTag').textContent = `${name(e)} is in a battle right now. Wait for it to end.`;
       setTimeout(() => { $('removeTag').textContent = 'REMOVE MODE · click a country to sink it into the sea · Esc to stop'; }, 2200);
@@ -1465,7 +1611,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   const SITE = 'https://setieldey.github.io/last-nation-standing/';
   const sankLine = (n, t) => t ? `${n} sank into the sea: “${t.length > 140 ? t.slice(0, 140) + '…' : t}”` : `${n} sank into the sea`;
   function blocked(e) {
-    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over') return 'gone';
+    if (!alive.has(e) || phase === 'replay' || phase === 'replayMenu' || phase === 'over' || phase === 'make' || phase === 'recog') return 'gone';
     if (phase === 'battle' && (e === selA || e === selB)) return 'battle';
     return null;
   }
@@ -1544,11 +1690,417 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     paint(); drawBorders(); updateBoard(); setPrompt();
   }
 
+  // ---------- make your own country ----------
+  const GOVS = [
+    { k: 'republic', label: 'Republic', title: n => `Republic of ${n}`, leader: 'President', mod: .05, yes: 'Likes that you are a republic' },
+    { k: 'democracy', label: 'Democracy', title: n => `Democratic Republic of ${n}`, leader: 'Prime Minister', mod: .1, yes: 'Likes your democracy' },
+    { k: 'kingdom', label: 'Kingdom', title: n => `Kingdom of ${n}`, leader: 'Monarch', mod: 0 },
+    { k: 'federation', label: 'Federation', title: n => `Federation of ${n}`, leader: 'Chancellor', mod: .03, yes: 'Likes how your states share power' },
+    { k: 'empire', label: 'Empire', title: n => `${n} Empire`, leader: 'Emperor', mod: -.1, no: 'Worried about your empire' },
+    { k: 'sultanate', label: 'Sultanate', title: n => `Sultanate of ${n}`, leader: 'Sultan', mod: 0 },
+    { k: 'communist', label: 'Communist state', title: n => `People's Republic of ${n}`, leader: 'Chairman', mod: -.08, no: 'Does not like communist states' },
+    { k: 'theocracy', label: 'Theocracy', title: n => `Holy State of ${n}`, leader: 'High Priest', mod: -.06, no: 'Does not want a holy state' },
+    { k: 'dictatorship', label: 'Dictatorship', title: n => `State of ${n}`, leader: 'Supreme Leader', mod: -.18, no: 'Does not trust dictators' },
+  ];
+  const YES_MISC = ['Wants to trade with you', 'Thinks you deserve a chance', 'Likes your flag', 'Wants to be friends', 'Hopes you will be a good neighbor', 'Wants to learn your language'];
+  const NO_MISC = ['Says your borders are made up', 'Is waiting to see what you do', 'Does not want to upset its allies', 'Thinks you are not a real country', 'Has never heard of you'];
+  const FLAG_COLORS = ['#c8102e', '#ffffff', '#002868', '#009b3a', '#fedf00', '#000000', '#ff7f00', '#0072ce', '#6a1b9a', '#00a3a3', '#8b0000', '#75aadb'];
+  let BASE_N = 0, BASE_PARTS = 0, BASE_NB = [], kmPerPx = 1;
+  let draft = null, tool = null, drawing = null;
+  let myNation = null, recogSet = null, recogView = null;
+  const probe = document.createElement('canvas').getContext('2d');
+  const gDraft = frontRoot.append('g').attr('class', 'draft');
+  const gCap = frontRoot.append('g').attr('class', 'cap');
+  const drawRect = frontRoot.append('rect').attr('class', 'drawPad').attr('x', -W).attr('y', -H).attr('width', W * 3).attr('height', H * 3).style('display', 'none');
+  const ptsD = pts => 'M' + pts.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join('L') + 'Z';
+  $('mkGov').innerHTML = GOVS.map(g => `<option value="${g.k}">${g.label}</option>`).join('');
+
+  function rememberBase() {
+    BASE_N = countries.length; BASE_PARTS = parts.length; BASE_NB = neighbors.map(a => (a || []).slice());
+    let km = 0, px = 0;
+    countries.forEach(c => { if (c.playable && c.px > 50) { km += c.km2; px += c.px; } });
+    kmPerPx = px ? km / px : 1;
+  }
+  function bindLand() {
+    gCustom.selectAll('path').data(parts.slice(BASE_PARTS)).join('path')
+      .attr('d', q => q.d).attr('class', 'land')
+      .on('click', (ev, q) => onPick(q.c)).on('mousemove', (ev, q) => showTip(ev, q.c)).on('mouseleave', hideTip);
+    landSel = d3.selectAll([...gLand.selectAll('path').nodes(), ...gCustom.selectAll('path').nodes()]);
+  }
+  function drawCustomEdge() {
+    gCustomEdge.attr('d', parts.slice(BASE_PARTS).filter(q => !countries[q.c].removed).map(q => q.d).join(''));
+  }
+  function clearCustom() {
+    if (countries.length > BASE_N) { countries.length = BASE_N; parts.length = BASE_PARTS; }
+    neighbors = BASE_NB.map(a => a.slice());
+    myNation = null; recogSet = null; recogView = null;
+    bindLand(); drawCustomEdge(); drawCapital();
+  }
+  function drawCapital() {
+    const list = [];
+    if (draft && (phase === 'make' || phase === 'recog')) { if (draft.capital) list.push(draft.capital); }
+    else if (myNation != null && countries[myNation] && countries[myNation].info && !countries[myNation].removed) list.push(countries[myNation].info.capital);
+    const sel = gCap.selectAll('g').data(list).join(enter => {
+      const g = enter.append('g');
+      g.append('path').attr('d', d3.symbol(d3.symbolStar, 70)());
+      g.append('text').attr('y', 14).attr('text-anchor', 'middle');
+      return g;
+    });
+    sel.select('text').text(d => d.name || 'Capital');
+    scaleMarks();
+  }
+  function scaleMarks() {
+    const k = 1 / Math.pow(zt.k, 0.55);
+    gCap.selectAll('g').attr('transform', d => `translate(${d.x},${d.y}) scale(${k})`);
+  }
+  function renderDraft() {
+    const st = draft ? draft.states : [];
+    gDraft.selectAll('path.st').data(st).join('path').attr('class', 'st').attr('d', q => ptsD(q.pts)).attr('fill', draft ? draft.color : null);
+    gDraft.selectAll('path.line').data(drawing ? [drawing] : []).join('path').attr('class', 'line').attr('d', q => 'M' + q.join('L'));
+    drawCapital();
+  }
+  const inState = pt => draft ? draft.states.findIndex(q => probe.isPointInPath(new Path2D(ptsD(q.pts)), pt[0], pt[1])) : -1;
+  const mkErr = t => { $('mkErr').textContent = t; };
+
+  function openMaker() {
+    if (phase === 'make' || phase === 'recog') { $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (phase === 'battle') { say('Wait for this battle to finish, then make your country.'); return; }
+    if (saved) stopReplay(false);
+    if (removeMode) setRemoveMode(false);
+    setAuto(false);
+    newGame();
+    const cols = d3.shuffle(FLAG_COLORS.slice());
+    $('fc1').value = cols[0]; $('fc2').value = cols[1]; $('fc3').value = cols[2];
+    $('mkColor').value = cols[0] === '#ffffff' || cols[0] === '#000000' ? cols[1] : cols[0];
+    draft = { states: [], capital: null, color: $('mkColor').value };
+    ['mkName', 'mkCapName', 'mkLeader', 'mkLang', 'mkHello'].forEach(id => { $(id).value = ''; });
+    $('mkGov').value = 'republic'; govChanged();
+    $('mkArmy').value = 500000; $('mkArmyR').value = toSlider(500000);
+    mkErr('');
+    flagPattern('h3');
+    phase = 'make'; selA = selB = null;
+    $('setup').hidden = true; $('conquerForm').hidden = true; $('storyForm').hidden = true;
+    $('makerForm').hidden = false; $('mkEdit').hidden = false; $('mkRecog').hidden = true;
+    setTool('draw'); updateStatesList(); renderDraft(); paint(); setPrompt();
+    $('battleBody').innerHTML = '<div class="idle">Draw your country on the map: hold the mouse down and draw a shape. Every shape is a state, and you can draw them anywhere, even over other countries or out in the sea.</div>';
+    $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('mkName').focus({ preventScroll: true });
+  }
+  function closeMaker() {
+    draft = null; drawing = null; tool = null; recogView = null;
+    drawRect.style('display', 'none');
+    $('makerForm').hidden = true;
+    gDraft.selectAll('*').remove();
+  }
+  function setTool(t) {
+    tool = t;
+    drawRect.style('display', t && phase === 'make' ? null : 'none').classed('cap', t === 'capital');
+    $('mkDraw').classList.toggle('on', t === 'draw'); $('mkCap').classList.toggle('on', t === 'capital');
+  }
+  function updateStatesList() {
+    const ul = $('mkStates');
+    if (!draft || !draft.states.length) { ul.innerHTML = '<li class="small">No land yet. Draw a shape on the map.</li>'; return; }
+    ul.innerHTML = draft.states.map((q, k) => `<li><span class="num">${k + 1}</span><input type="text" maxlength="30" data-k="${k}" value="${esc(q.name)}" aria-label="Name of state ${k + 1}">` +
+      `<button type="button" class="x" data-del="${k}" aria-label="Remove state ${k + 1}">×</button></li>`).join('');
+  }
+  function dropCapitalIfOutside() { if (draft.capital && inState([draft.capital.x, draft.capital.y]) < 0) draft.capital = null; }
+  function placeCapital(pt) {
+    if (inState(pt) < 0) { mkErr('Put your capital inside your own land.'); return; }
+    draft.capital = { x: pt[0], y: pt[1], name: $('mkCapName').value.trim() };
+    mkErr(''); setTool('draw'); renderDraft();
+  }
+  function govChanged() {
+    const g = GOVS.find(x => x.k === $('mkGov').value) || GOVS[0];
+    $('mkLeader').placeholder = `${g.leader}'s name`;
+  }
+
+  // Drawing land on the map
+  const ptr = ev => d3.pointer(ev, frontRoot.node());
+  drawRect
+    .on('mousedown touchstart', ev => ev.stopPropagation())
+    .on('pointerdown', ev => {
+      if (phase !== 'make' || !draft) return;
+      ev.stopPropagation(); ev.preventDefault();
+      const pt = ptr(ev);
+      if (tool === 'capital') { placeCapital(pt); return; }
+      drawing = [pt];
+      try { drawRect.node().setPointerCapture(ev.pointerId); } catch (e) { /* fine without it */ }
+      renderDraft();
+    })
+    .on('pointermove', ev => {
+      if (!drawing) return;
+      const pt = ptr(ev), q = drawing[drawing.length - 1];
+      if (Math.hypot(pt[0] - q[0], pt[1] - q[1]) >= 1.2 / zt.k) { drawing.push(pt); renderDraft(); }
+    })
+    .on('pointerup pointercancel', () => {
+      if (!drawing) return;
+      const pts = drawing; drawing = null;
+      if (draft && pts.length >= 4 && Math.abs(d3.polygonArea(pts)) > 1.5 / (zt.k * zt.k)) {
+        draft.states.push({ pts: pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), name: `State ${draft.states.length + 1}` });
+        if (!draft.capital) {
+          const c = d3.polygonCentroid(pts);
+          if (inState(c) >= 0) draft.capital = { x: c[0], y: c[1], name: $('mkCapName').value.trim() };
+        }
+        mkErr(''); updateStatesList();
+      }
+      renderDraft();
+    });
+
+  $('btnMake').onclick = openMaker;
+  $('makerForm').onsubmit = ev => ev.preventDefault();
+  $('mkDraw').onclick = () => setTool(tool === 'draw' ? null : 'draw');
+  $('mkCap').onclick = () => { if (!draft || !draft.states.length) { mkErr('Draw your land first, then place the capital in it.'); return; } setTool(tool === 'capital' ? 'draw' : 'capital'); };
+  $('mkUndo').onclick = () => { if (!draft || !draft.states.length) return; draft.states.pop(); dropCapitalIfOutside(); updateStatesList(); renderDraft(); };
+  $('mkStates').addEventListener('input', ev => { const k = ev.target.dataset.k; if (k != null && draft) draft.states[+k].name = ev.target.value; });
+  $('mkStates').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-del]'); if (!b || !draft) return;
+    draft.states.splice(+b.dataset.del, 1); dropCapitalIfOutside(); updateStatesList(); renderDraft();
+  });
+  $('mkColor').addEventListener('input', () => { if (draft) { draft.color = $('mkColor').value; renderDraft(); } });
+  $('mkCapName').addEventListener('input', () => { if (draft && draft.capital) { draft.capital.name = $('mkCapName').value.trim(); drawCapital(); } });
+  $('mkGov').addEventListener('change', govChanged);
+  $('mkArmy').addEventListener('input', () => { $('mkArmyR').value = toSlider(clampSol($('mkArmy').value)); });
+  $('mkArmyR').addEventListener('input', () => { $('mkArmy').value = fromSlider(+$('mkArmyR').value); });
+  $('mkCancel').onclick = () => {
+    closeMaker(); phase = 'pickA'; selA = selB = null;
+    paint(); setPrompt(); drawCapital();
+    $('battleBody').innerHTML = '<div class="idle">Choose an attacker, then who it attacks, then set how many soldiers each side has.</div>';
+  };
+
+  // The flag: a pattern, then draw on it
+  const fc = $('flagCanvas'), fx = fc.getContext('2d');
+  fx.scale(2, 2); // drawn in 150 x 100, stored sharp at 300 x 200
+  let brushing = null;
+  function flagChanged() { if (draft) draft.flag = fc.toDataURL('image/png'); }
+  function flagPattern(kind) {
+    const a = $('fc1').value, b = $('fc2').value, c = $('fc3').value;
+    fx.save();
+    fx.fillStyle = a; fx.fillRect(0, 0, 150, 100);
+    if (kind === 'h2') { fx.fillStyle = b; fx.fillRect(0, 50, 150, 50); }
+    else if (kind === 'h3') { fx.fillStyle = b; fx.fillRect(0, 33.3, 150, 33.4); fx.fillStyle = c; fx.fillRect(0, 66.7, 150, 33.3); }
+    else if (kind === 'v3') { fx.fillStyle = b; fx.fillRect(50, 0, 50, 100); fx.fillStyle = c; fx.fillRect(100, 0, 50, 100); }
+    else if (kind === 'cross') { fx.fillStyle = b; fx.fillRect(40, 0, 22, 100); fx.fillRect(0, 39, 150, 22); fx.fillStyle = c; fx.fillRect(46, 0, 10, 100); fx.fillRect(0, 45, 150, 10); }
+    else if (kind === 'diag') { fx.fillStyle = b; fx.beginPath(); fx.moveTo(0, 100); fx.lineTo(150, 0); fx.lineTo(150, 100); fx.fill(); fx.strokeStyle = c; fx.lineWidth = 14; fx.beginPath(); fx.moveTo(-5, 103); fx.lineTo(155, -3); fx.stroke(); }
+    else if (kind === 'tri') { fx.fillStyle = b; fx.fillRect(0, 50, 150, 50); fx.fillStyle = c; fx.beginPath(); fx.moveTo(0, 0); fx.lineTo(65, 50); fx.lineTo(0, 100); fx.fill(); }
+    else if (kind === 'circle') { fx.fillStyle = b; fx.beginPath(); fx.arc(75, 50, 26, 0, Math.PI * 2); fx.fill(); }
+    fx.restore(); flagChanged();
+  }
+  function stamp(kind) {
+    const cx = 75, cy = 50;
+    fx.save(); fx.fillStyle = fx.strokeStyle = $('brushColor').value;
+    if (kind === 'star') {
+      fx.beginPath();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? 8 : 20, a = -Math.PI / 2 + k * Math.PI / 5; fx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+      fx.closePath(); fx.fill();
+    } else if (kind === 'moon') {
+      fx.beginPath(); fx.arc(cx - 3, cy, 20, 0, Math.PI * 2); fx.arc(cx + 1, cy - 1, 15, 0, Math.PI * 2, true); fx.fill('evenodd');
+    } else if (kind === 'sun') {
+      fx.beginPath(); fx.arc(cx, cy, 11, 0, Math.PI * 2); fx.fill();
+      fx.lineWidth = 3; fx.lineCap = 'round';
+      for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; fx.beginPath(); fx.moveTo(cx + 15 * Math.cos(a), cy + 15 * Math.sin(a)); fx.lineTo(cx + 23 * Math.cos(a), cy + 23 * Math.sin(a)); fx.stroke(); }
+    }
+    fx.restore(); flagChanged();
+  }
+  const fpos = ev => { const r = fc.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 150, (ev.clientY - r.top) / r.height * 100]; };
+  function dab(a, b) {
+    fx.save(); fx.strokeStyle = $('brushColor').value; fx.lineWidth = +$('brushSize').value; fx.lineCap = 'round'; fx.lineJoin = 'round';
+    fx.beginPath(); fx.moveTo(a[0], a[1]); fx.lineTo(b[0] + .01, b[1]); fx.stroke(); fx.restore();
+  }
+  fc.addEventListener('pointerdown', ev => { ev.preventDefault(); brushing = fpos(ev); try { fc.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ } dab(brushing, brushing); });
+  fc.addEventListener('pointermove', ev => { if (!brushing) return; const q = fpos(ev); dab(brushing, q); brushing = q; });
+  const endBrush = () => { if (brushing) { brushing = null; flagChanged(); } };
+  fc.addEventListener('pointerup', endBrush); fc.addEventListener('pointercancel', endBrush);
+  $('mkPat').addEventListener('click', ev => { const b = ev.target.closest('[data-pat]'); if (b) flagPattern(b.dataset.pat); });
+  document.querySelectorAll('[data-stamp]').forEach(b => { b.onclick = () => stamp(b.dataset.stamp); });
+
+  // Which countries your drawing covers (taken over), cuts into (occupied) or touches (new neighbors).
+  function analyze(states) {
+    const cover = new Map(), touch = new Set(), annexed = new Set(), occupied = new Map();
+    const base = parts.slice(0, BASE_PARTS).filter(q => countries[q.c].playable);
+    states.forEach(st => {
+      const sp = new Path2D(ptsD(st.pts));
+      const xs = st.pts.map(q => q[0]), ys = st.pts.map(q => q[1]);
+      const x0 = d3.min(xs) - 2, x1 = d3.max(xs) + 2, y0 = d3.min(ys) - 2, y1 = d3.max(ys) + 2;
+      const step = Math.max(.35, Math.sqrt((x1 - x0) * (y1 - y0) / 20000));
+      const cands = base.filter(q => q.bb[1][0] >= x0 && q.bb[0][0] <= x1 && q.bb[1][1] >= y0 && q.bb[0][1] <= y1);
+      cands.forEach(q => { if (!q.p2d) q.p2d = new Path2D(q.d); });
+      probe.lineWidth = 3;
+      for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
+        const inside = probe.isPointInPath(sp, x, y);
+        if (!inside && !probe.isPointInStroke(sp, x, y)) continue;
+        for (const q of cands) {
+          if (x < q.bb[0][0] || x > q.bb[1][0] || y < q.bb[0][1] || y > q.bb[1][1]) continue;
+          if (!probe.isPointInPath(q.p2d, x, y)) continue;
+          if (inside) cover.set(q.c, (cover.get(q.c) || 0) + step * step); else touch.add(q.c);
+        }
+      }
+      probe.lineWidth = 6;
+      dots.forEach(d => {
+        if (!countries[d.c].playable) return;
+        if (probe.isPointInPath(sp, d.x, d.y)) annexed.add(d.c); else if (probe.isPointInStroke(sp, d.x, d.y)) touch.add(d.c);
+      });
+    });
+    cover.forEach((a, c) => {
+      const f = Math.min(1, a / Math.max(countries[c].px, .01));
+      if (f >= .7) annexed.add(c); else if (f >= .005) occupied.set(c, f); else touch.add(c);
+    });
+    annexed.forEach(c => { occupied.delete(c); touch.delete(c); });
+    occupied.forEach((f, c) => touch.delete(c));
+    return { annexed, occupied, touch };
+  }
+
+  // Every country decides whether it recognizes your new country.
+  $('mkAsk').onclick = () => {
+    if (!draft) return;
+    const nm = $('mkName').value.trim().replace(/\s+/g, ' ');
+    if (!nm) { mkErr('Give your country a name.'); $('mkName').focus(); return; }
+    if (!draft.states.length) { mkErr('Draw your land on the map first.'); return; }
+    if (!draft.capital) { mkErr('Place your capital: press Place capital, then click inside your land.'); return; }
+    if (countries.some(c => c.name.toLowerCase() === nm.toLowerCase())) { mkErr(`${nm} already exists. Pick a new name.`); return; }
+    mkErr('');
+    draft.name = nm;
+    draft.gov = GOVS.find(x => x.k === $('mkGov').value) || GOVS[0];
+    draft.leader = $('mkLeader').value.trim();
+    draft.army = clampSol($('mkArmy').value);
+    draft.lang = $('mkLang').value.trim() || `${nm}ish`;
+    draft.hello = $('mkHello').value.trim();
+    draft.capital.name = $('mkCapName').value.trim() || `${nm} City`;
+    draft.flag = fc.toDataURL('image/png');
+    setTool(null);
+    $('battleBody').innerHTML = '<div class="idle">Asking every country in the world…</div>';
+    setTimeout(runRecognition, 30);
+  };
+  const recFill = c => {
+    const v = recogView, o = owner[c];
+    if (!countries[c].playable) return null;
+    if (v.annexed.has(c)) return draft.color;
+    const k = v.rank.get(o);
+    if (k == null || k >= v.shown) return '#34444c';
+    return v.yes.has(o) ? '#2f9e5b' : '#b8383d';
+  };
+  function runRecognition() {
+    if (!draft) return;
+    const A = analyze(draft.states), g = draft.gov;
+    draft.analysis = A;
+    const hurt = new Set([...A.annexed, ...A.occupied.keys()]);
+    const hurtNb = new Map();
+    hurt.forEach(c => (neighbors[c] || []).forEach(j => { if (!hurt.has(j) && !hurtNb.has(j)) hurtNb.set(j, c); }));
+    const cap = [draft.capital.x, draft.capital.y];
+    const res = [...alive].filter(e => !A.annexed.has(e)).map(e => {
+      let p = .6, no = null, yes = null;
+      if (A.occupied.has(e)) { p = .05; no = `You took ${Math.max(1, Math.round(A.occupied.get(e) * 100))}% of its land`; }
+      else if (hurtNb.has(e)) { p = .3; no = `You took land from its neighbor ${name(hurtNb.get(e))}`; }
+      else if (A.touch.has(e)) { p = .72; yes = 'Happy to have you as a neighbor'; }
+      p += g.mod;
+      if (g.mod < 0 && !no) no = g.no;
+      if (g.mod > 0 && !yes) yes = g.yes;
+      p += rand(-.15, .15);
+      const ok = Math.random() < Math.min(.97, Math.max(.02, p));
+      const why = ok ? (no ? 'Recognizes you anyway' : yes || pick(YES_MISC)) : (no || pick(NO_MISC));
+      const c = countries[e].ctr || [0, 0];
+      return { e, ok, why, d: Math.hypot(c[0] - cap[0], c[1] - cap[1]) };
+    }).sort((x, y) => x.d - y.d);
+    const view = recogView = { res, shown: 0, rank: new Map(res.map((r, k) => [r.e, k])), yes: new Set(res.filter(r => r.ok).map(r => r.e)), annexed: A.annexed };
+    phase = 'recog'; setPrompt();
+    $('mkEdit').hidden = true; $('mkRecog').hidden = false;
+    $('rcFlag').src = draft.flag;
+    $('rcTitle').textContent = g.title(draft.name);
+    $('rcSub').textContent = `${g.label}${draft.leader ? ` led by ${g.leader} ${draft.leader}` : ''} · Capital: ${draft.capital.name} · Speaks ${draft.lang}`;
+    const took = [...A.annexed].map(name), cut = [...A.occupied.keys()].map(name);
+    $('rcTaken').textContent = (took.length ? `Taken over completely: ${took.join(', ')}. ` : '') + (cut.length ? `Land taken from: ${cut.join(', ')}.` : '');
+    $('rcTaken').hidden = !took.length && !cut.length;
+    $('rcVerdict').textContent = ''; $('rcYes').innerHTML = ''; $('rcNo').innerHTML = '';
+    $('mkWar').disabled = true; $('mkBack').disabled = true;
+    $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const dur = reduceMotion ? 300 : 3600, t0 = performance.now();
+    let last = 0;
+    const step = now => {
+      if (recogView !== view) return;
+      const t = Math.min(1, (now - t0) / dur);
+      view.shown = Math.round(t * res.length);
+      if (now - last > 70 || t === 1) { last = now; paint(); recogNums(view); }
+      if (t < 1) requestAnimationFrame(step); else finishRecognition(view);
+    };
+    requestAnimationFrame(step);
+  }
+  function recogNums(v) {
+    const seen = v.res.slice(0, v.shown), y = seen.filter(r => r.ok).length, n = seen.length - y, total = v.res.length || 1;
+    $('rcBarY').style.width = (y / total * 100) + '%'; $('rcBarN').style.width = (n / total * 100) + '%';
+    $('rcYesN').textContent = `✔ ${y} recognize`; $('rcNoN').textContent = `✘ ${n} refuse`;
+    $('rcWait').textContent = v.shown < v.res.length ? `${v.res.length - v.shown} deciding…` : '';
+    return { y, n };
+  }
+  function finishRecognition(v) {
+    const { y } = recogNums(v), r = y / (v.res.length || 1), nm = draft.name;
+    $('rcVerdict').textContent = r >= .66 ? `The world welcomes ${nm}!` : r >= .4 ? `The world is split about ${nm}.`
+      : r >= .15 ? `Most countries say ${nm} is not a real country.` : `Almost nobody recognizes ${nm}. It's you against the world!`;
+    const item = q => `<li>${countries[q.e].flag ? `<img alt="" src="${countries[q.e].flag}">` : '<span></span>'}<span>${esc(name(q.e))}</span><small>${esc(q.why)}</small></li>`;
+    $('rcYes').innerHTML = v.res.filter(q => q.ok).map(item).join('') || '<li><span></span><span class="small">Nobody</span></li>';
+    $('rcNo').innerHTML = v.res.filter(q => !q.ok).map(item).join('') || '<li><span></span><span class="small">Nobody</span></li>';
+    $('mkWar').disabled = false; $('mkBack').disabled = false;
+    $('battleBody').innerHTML = `<div class="idle">${y} countries recognize ${esc(nm)}. Press <b>Go to war!</b> when you're ready, or go back and change your country.</div>`;
+  }
+  $('mkBack').onclick = () => {
+    if (!draft) return;
+    recogView = null; phase = 'make';
+    $('mkRecog').hidden = true; $('mkEdit').hidden = false;
+    setTool('draw'); paint(); setPrompt(); renderDraft();
+  };
+
+  // War time: your country joins the war as a real nation.
+  $('mkWar').onclick = () => {
+    if (!draft || !recogView) return;
+    const d = draft, A = d.analysis, v = recogView;
+    const core = countries.length;
+    const ci = Math.max(0, inState([d.capital.x, d.capital.y]));
+    const order = [ci, ...d.states.map((q, k) => k).filter(k => k !== ci)];
+    const rgb = d3.rgb(d.color);
+    order.forEach((k, n) => {
+      const st = d.states[k], i = countries.length;
+      const px = Math.abs(d3.polygonArea(st.pts)), cent = d3.polygonCentroid(st.pts);
+      const xs = st.pts.map(q => q[0]), ys = st.pts.map(q => q[1]);
+      const part = { c: i, d: ptsD(st.pts), cent, px, bb: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], custom: true };
+      const km2 = Math.max(1, px * kmPerPx);
+      countries.push({ i, id: 'custom-' + n, name: n === 0 ? d.name : (st.name.trim() || `State ${k + 1}`), stateName: st.name.trim() || `State ${k + 1}`,
+        flag: d.flag, playable: true, canPlay: true, custom: true, home: n === 0 ? null : core, km2, parts: [part], px, ctr: cent,
+        color: rgb.formatHex(), rgb: [rgb.r, rgb.g, rgb.b], base: nice(Math.max(100, Math.sqrt(km2) * 300)) });
+      parts.push(part); owner.push(core); neighbors.push([]);
+    });
+    const mine = d3.range(core, countries.length);
+    const touch = [...new Set([...A.touch, ...A.occupied.keys(), ...A.annexed])];
+    mine.forEach(i => { neighbors[i] = [...touch, ...mine.filter(x => x !== i)]; touch.forEach(j => { (neighbors[j] = neighbors[j] || []).push(i); }); });
+    A.annexed.forEach(c => { const e0 = owner[c]; owner[c] = core; if (e0 === c) { alive.delete(c); army.delete(c); } });
+    countries[core].info = { title: d.gov.title(d.name), gov: d.gov.label, leaderTitle: d.gov.leader, leader: d.leader,
+      capital: { ...d.capital }, lang: d.lang, hello: d.hello };
+    army.set(core, d.army); alive.add(core);
+    myNation = core; recogSet = new Set(v.yes);
+    const y = v.yes.size, n = v.res.length - y;
+    logLine(`${d.gov.title(d.name)} declares independence! Its capital is ${d.capital.name}.`, 'up');
+    if (d.hello) logLine(`In ${d.lang}, "hello" is "${d.hello}".`, 'al');
+    logLine(`${y} countries recognize ${d.name}, ${n} refuse.`, 'al');
+    if (A.annexed.size) logLine(`${d.name} took over ${[...A.annexed].map(name).join(', ')}`, 'cb');
+    if (A.occupied.size) logLine(`${d.name} took land from ${[...A.occupied.keys()].map(name).join(', ')}`, 'cb');
+    closeMaker();
+    bindLand();
+    phase = 'pickB'; selA = core; selB = null;
+    paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); drawCapital();
+    $('battleBody').innerHTML = `<div class="idle">${esc(d.name)} is ready for war. Click a country to attack it, or press Auto battle and watch.</div>`;
+  };
+
+  // Auto battle: countries that recognize you rarely attack you. Those that refuse come after you more often.
+  function pickTarget(a, pool) {
+    if (myNation != null && recogSet && alive.has(myNation) && a !== myNation && pool.includes(myNation)) {
+      if (recogSet.has(a) && pool.length > 1 && Math.random() < .75) return pick(pool.filter(x => x !== myNation));
+      if (!recogSet.has(a) && Math.random() < .35) return myNation;
+    }
+    return pick(pool);
+  }
+
   // ---------- conquer the world mode ----------
   let conquest = null; // the one country that does all the attacking
   function openConquer() {
     if (saved) stopReplay(false);
-    $('countryNames').innerHTML = countries.filter(c => c.playable).map(c => c.name).sort()
+    $('countryNames').innerHTML = countries.filter(c => c.playable && !c.custom).map(c => c.name).sort()
       .map(n => `<option value="${esc(n)}"></option>`).join('');
     $('setup').hidden = true; $('conquerErr').textContent = '';
     $('conquerForm').hidden = false; $('conquerInput').value = '';
@@ -1558,7 +2110,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   function findCountry(text) {
     const q = text.trim().toLowerCase();
     if (!q) return null;
-    const play = countries.filter(c => c.playable);
+    const play = countries.filter(c => c.playable && !c.custom);
     return play.find(c => c.name.toLowerCase() === q)
       || (() => { const m = play.filter(c => c.name.toLowerCase().startsWith(q)); return m.length === 1 ? m[0] : null; })()
       || (() => { const m = play.filter(c => c.name.toLowerCase().includes(q)); return m.length === 1 ? m[0] : null; })();
