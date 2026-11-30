@@ -175,6 +175,13 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .states li { display: flex; gap: 6px; align-items: center; }
 .states .num { font: 500 11px var(--mono); color: var(--muted); width: 16px; flex: none; }
 .states .x { padding: 4px 10px; flex: none; }
+.states .main { flex: 1; min-width: 0; font-weight: 600; padding: 7px 9px; border: 1px solid #6fd08c; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.states .main small { font-weight: 400; color: var(--muted); }
+.states .kind { font: 500 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; flex: none; width: 52px; text-align: center; padding: 3px 0; border-radius: 4px; }
+.states .kind.state { background: #24452f; color: #8fe0a8; }
+.states .kind.island { background: #1d3a4d; color: #7cc4e4; }
+.draft path.sub { fill: rgba(255,255,255,.14); stroke: #fff; stroke-width: 1; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.stateLines path { fill: none; stroke: var(--bg); stroke-width: .8; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; pointer-events: none; }
 #flagCanvas { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); cursor: crosshair; touch-action: none; background: #fff; display: block; }
 .pat { display: flex; flex-wrap: wrap; gap: 4px; }
 .pat button, .mk .stamp { padding: 4px 8px; font-size: 12px; }
@@ -361,9 +368,9 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
               <div class="row"><input type="text" id="mkName" maxlength="30" placeholder="Your country's name" aria-label="Country name"><input type="color" id="mkColor" aria-label="Map color" title="Map color"></div>
             </div>
             <div class="mk">
-              <h4>Land and states</h4>
+              <h4>Land, states and islands</h4>
               <div class="row"><button type="button" class="tool" id="mkDraw">Draw land</button><button type="button" class="tool" id="mkCap">Place capital</button><button type="button" id="mkUndo">Undo</button></div>
-              <div class="small">Hold the mouse down and draw on the map. Every shape is a state. Draw anywhere, even over other countries: the land you cover becomes yours. Scroll on the map to zoom in.</div>
+              <div class="small">Hold the mouse down and draw on the map. <b>The first shape you draw is your country.</b> Shapes you draw inside it are its <b>states</b>. Shapes outside it are separate pieces, like <b>islands</b>. You can name every state and island. Draw anywhere, even over other countries: the land you cover becomes yours. Scroll on the map to zoom in.</div>
               <ol class="states" id="mkStates"></ol>
             </div>
             <div class="mk">
@@ -570,6 +577,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   const gLand = frontRoot.append('g');
   const borderPath = frontRoot.append('path').attr('class', 'borders');
   const gCustom = frontRoot.append('g'), gCustomEdge = frontRoot.append('path').attr('class', 'customEdge');
+  const gStates = frontRoot.append('g').attr('class', 'stateLines').attr('clip-path', 'url(#coreClip)');
   const gAlly = frontRoot.append('g');
   const gDots = frontRoot.append('g');
   const gFlags = frontRoot.append('g').attr('class', 'flags');
@@ -857,7 +865,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       hint.textContent = DESKTOP ? 'Press Exit at the top left to go back to the war.' : 'Change the replay speed or stop it in the Replays panel.';
     } else if (phase === 'make') {
       chip.textContent = 'New country'; txt.textContent = 'Draw your country on the map';
-      hint.textContent = 'Hold the mouse down and draw. Every shape is a state. Draw over other countries to take their land.';
+      hint.textContent = 'Hold the mouse down and draw. Your first shape is your country. Draw inside it for states, outside it for islands.';
     } else if (phase === 'recog') {
       chip.textContent = 'Recognition'; txt.textContent = `Does the world recognize ${draft ? draft.name : 'you'}?`;
       hint.textContent = 'Green says yes, red says no. Point at a country to see why.';
@@ -899,7 +907,12 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const al = alliances.get(allyOf.get(o));
     if (al) { const s2 = document.createElement('small'); s2.style.color = al.color; s2.textContent = `Member of the ${al.name}`; tip.append(s2); }
     const line = (text, col) => { const s3 = document.createElement('small'); s3.textContent = text; if (col) s3.style.color = col; tip.append(s3); };
-    if (countries[c].custom && countries[c].stateName) line(`State: ${countries[c].stateName}`);
+    if (countries[c].custom && countries[c].stateName) line(countries[c].stateName);
+    else if (countries[c].states && countries[c].states.length) {
+      const [mx, my] = d3.pointer(ev, frontRoot.node());
+      const sd = countries[c].states.find(q => probe.isPointInPath(q.p2d || (q.p2d = new Path2D(ptsD(q.pts))), mx, my));
+      if (sd) line(`State: ${sd.name}`);
+    }
     const info = countries[o].info;
     if (info) {
       line(`${info.title} · Capital: ${info.capital.name}`);
@@ -1710,6 +1723,10 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   let myNation = null, recogSet = null, recogView = null;
   const probe = document.createElement('canvas').getContext('2d');
   const gDraft = frontRoot.append('g').attr('class', 'draft');
+  const gDraftLand = gDraft.append('g'), gDraftSub = gDraft.append('g').attr('clip-path', 'url(#draftClip)'), gDraftLine = gDraft.append('g');
+  const clipDefs = front.append('defs');
+  const draftClip = clipDefs.append('clipPath').attr('id', 'draftClip').append('path');
+  const coreClip = clipDefs.append('clipPath').attr('id', 'coreClip').append('path');
   const gCap = frontRoot.append('g').attr('class', 'cap');
   const drawRect = frontRoot.append('rect').attr('class', 'drawPad').attr('x', -W).attr('y', -H).attr('width', W * 3).attr('height', H * 3).style('display', 'none');
   const ptsD = pts => 'M' + pts.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join('L') + 'Z';
@@ -1727,7 +1744,14 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       .on('click', (ev, q) => onPick(q.c)).on('mousemove', (ev, q) => showTip(ev, q.c)).on('mouseleave', hideTip);
     landSel = d3.selectAll([...gLand.selectAll('path').nodes(), ...gCustom.selectAll('path').nodes()]);
   }
+  function drawStates() {
+    const c = myNation != null ? countries[myNation] : null;
+    const list = c && c.states && !c.removed ? c.states : [];
+    coreClip.attr('d', list.length ? c.parts[0].d : null);
+    gStates.selectAll('path').data(list).join('path').attr('d', q => ptsD(q.pts));
+  }
   function drawCustomEdge() {
+    drawStates();
     gCustomEdge.attr('d', parts.slice(BASE_PARTS).filter(q => !countries[q.c].removed).map(q => q.d).join(''));
   }
   function clearCustom() {
@@ -1755,10 +1779,13 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
   function renderDraft() {
     const st = draft ? draft.states : [];
-    gDraft.selectAll('path.st').data(st).join('path').attr('class', 'st').attr('d', q => ptsD(q.pts)).attr('fill', draft ? draft.color : null);
-    gDraft.selectAll('path.line').data(drawing ? [drawing] : []).join('path').attr('class', 'line').attr('d', q => 'M' + q.join('L'));
+    gDraftLand.selectAll('path').data(st.filter(q => q.kind !== 'state')).join('path').attr('class', 'st').attr('d', q => ptsD(q.pts)).attr('fill', draft ? draft.color : null);
+    draftClip.attr('d', st.length ? ptsD(st[0].pts) : null);
+    gDraftSub.selectAll('path').data(st.filter(q => q.kind === 'state')).join('path').attr('class', 'sub').attr('d', q => ptsD(q.pts));
+    gDraftLine.selectAll('path').data(drawing ? [drawing] : []).join('path').attr('class', 'line').attr('d', q => 'M' + q.join('L'));
     drawCapital();
   }
+  const inMain = pt => !!(draft && draft.states.length && probe.isPointInPath(new Path2D(ptsD(draft.states[0].pts)), pt[0], pt[1]));
   const inState = pt => draft ? draft.states.findIndex(q => probe.isPointInPath(new Path2D(ptsD(q.pts)), pt[0], pt[1])) : -1;
   const mkErr = t => { $('mkErr').textContent = t; };
 
@@ -1782,7 +1809,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('setup').hidden = true; $('conquerForm').hidden = true; $('storyForm').hidden = true;
     $('makerForm').hidden = false; $('mkEdit').hidden = false; $('mkRecog').hidden = true;
     setTool('draw'); updateStatesList(); renderDraft(); paint(); setPrompt();
-    $('battleBody').innerHTML = '<div class="idle">Draw your country on the map: hold the mouse down and draw a shape. Every shape is a state, and you can draw them anywhere, even over other countries or out in the sea.</div>';
+    $('battleBody').innerHTML = '<div class="idle">Draw your country on the map: hold the mouse down and draw a shape. The first shape is your country. Draw inside it to split it into states, or outside it to add islands and other separate pieces. You can draw anywhere, even over other countries or out in the sea.</div>';
     $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     $('mkName').focus({ preventScroll: true });
   }
@@ -1790,7 +1817,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     draft = null; drawing = null; tool = null; recogView = null;
     drawRect.style('display', 'none');
     $('makerForm').hidden = true;
-    gDraft.selectAll('*').remove();
+    gDraft.selectAll('path').remove(); draftClip.attr('d', null);
   }
   function setTool(t) {
     tool = t;
@@ -1799,13 +1826,41 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
   function updateStatesList() {
     const ul = $('mkStates');
-    if (!draft || !draft.states.length) { ul.innerHTML = '<li class="small">No land yet. Draw a shape on the map.</li>'; return; }
-    ul.innerHTML = draft.states.map((q, k) => `<li><span class="num">${k + 1}</span><input type="text" maxlength="30" data-k="${k}" value="${esc(q.name)}" aria-label="Name of state ${k + 1}">` +
-      `<button type="button" class="x" data-del="${k}" aria-label="Remove state ${k + 1}">×</button></li>`).join('');
+    if (!draft || !draft.states.length) { ul.innerHTML = '<li class="small">No land yet. Draw your country on the map.</li>'; return; }
+    const nm = $('mkName').value.trim() || 'Your country';
+    ul.innerHTML = draft.states.map((q, k) => k === 0
+      ? `<li><span class="num">★</span><span class="main">${esc(nm)} <small>· the country</small></span>` +
+        `<button type="button" class="x" data-del="0" aria-label="Remove your country's land">×</button></li>`
+      : `<li><span class="kind ${q.kind}">${q.kind}</span><input type="text" maxlength="30" data-k="${k}" value="${esc(q.name)}" aria-label="Name of ${q.kind} ${esc(q.name)}">` +
+        `<button type="button" class="x" data-del="${k}" aria-label="Remove ${q.kind} ${esc(q.name)}">×</button></li>`).join('');
   }
-  function dropCapitalIfOutside() { if (draft.capital && inState([draft.capital.x, draft.capital.y]) < 0) draft.capital = null; }
+  function dropCapitalIfOutside() {
+    if (draft.capital && !draft.states.length) draft.capital = null;
+    autoCapital();
+  }
+  function pieceKind(pts) {
+    const inside = pts.filter(q => inMain(q)).length;
+    return inMain(d3.polygonCentroid(pts)) || inside >= pts.length / 2 ? 'state' : 'island';
+  }
+  function nextName(kind) {
+    const n = draft.states.filter(q => q.kind === kind).length + 1;
+    return `${kind === 'state' ? 'State' : 'Island'} ${n}`;
+  }
+  // After removing a shape, the first one left is the country, and the others are sorted into states and islands again.
+  function reclassify() {
+    draft.states.forEach((q, k) => {
+      const was = q.kind;
+      if (k === 0) { q.kind = 'country'; q.name = ''; return; }
+      const nk = pieceKind(q.pts);
+      if (nk !== was) { q.name = nextName(nk); q.kind = nk; }
+    });
+  }
+  function autoCapital() {
+    if (!draft || draft.capital || !draft.states.length) return;
+    const c = d3.polygonCentroid(draft.states[0].pts);
+    if (inMain(c)) draft.capital = { x: c[0], y: c[1], name: $('mkCapName').value.trim() };
+  }
   function placeCapital(pt) {
-    if (inState(pt) < 0) { mkErr('Put your capital inside your own land.'); return; }
     draft.capital = { x: pt[0], y: pt[1], name: $('mkCapName').value.trim() };
     mkErr(''); setTool('draw'); renderDraft();
   }
@@ -1836,11 +1891,10 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       if (!drawing) return;
       const pts = drawing; drawing = null;
       if (draft && pts.length >= 4 && Math.abs(d3.polygonArea(pts)) > 1.5 / (zt.k * zt.k)) {
-        draft.states.push({ pts: pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), name: `State ${draft.states.length + 1}` });
-        if (!draft.capital) {
-          const c = d3.polygonCentroid(pts);
-          if (inState(c) >= 0) draft.capital = { x: c[0], y: c[1], name: $('mkCapName').value.trim() };
-        }
+        const shape = { pts: pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), name: '', kind: 'country' };
+        if (draft.states.length) { shape.kind = pieceKind(shape.pts); shape.name = nextName(shape.kind); }
+        draft.states.push(shape);
+        autoCapital();
         mkErr(''); updateStatesList();
       }
       renderDraft();
@@ -1849,16 +1903,17 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   $('btnMake').onclick = openMaker;
   $('makerForm').onsubmit = ev => ev.preventDefault();
   $('mkDraw').onclick = () => setTool(tool === 'draw' ? null : 'draw');
-  $('mkCap').onclick = () => { if (!draft || !draft.states.length) { mkErr('Draw your land first, then place the capital in it.'); return; } setTool(tool === 'capital' ? 'draw' : 'capital'); };
-  $('mkUndo').onclick = () => { if (!draft || !draft.states.length) return; draft.states.pop(); dropCapitalIfOutside(); updateStatesList(); renderDraft(); };
+  $('mkCap').onclick = () => { if (!draft) return; setTool(tool === 'capital' ? 'draw' : 'capital'); };
+  $('mkUndo').onclick = () => { if (!draft || !draft.states.length) return; draft.states.pop(); reclassify(); dropCapitalIfOutside(); updateStatesList(); renderDraft(); };
   $('mkStates').addEventListener('input', ev => { const k = ev.target.dataset.k; if (k != null && draft) draft.states[+k].name = ev.target.value; });
   $('mkStates').addEventListener('click', ev => {
     const b = ev.target.closest('[data-del]'); if (!b || !draft) return;
-    draft.states.splice(+b.dataset.del, 1); dropCapitalIfOutside(); updateStatesList(); renderDraft();
+    draft.states.splice(+b.dataset.del, 1); reclassify(); dropCapitalIfOutside(); updateStatesList(); renderDraft();
   });
   $('mkColor').addEventListener('input', () => { if (draft) { draft.color = $('mkColor').value; renderDraft(); } });
   $('mkCapName').addEventListener('input', () => { if (draft && draft.capital) { draft.capital.name = $('mkCapName').value.trim(); drawCapital(); } });
   $('mkGov').addEventListener('change', govChanged);
+  $('mkName').addEventListener('input', () => { if (draft) updateStatesList(); });
   $('mkArmy').addEventListener('input', () => { $('mkArmyR').value = toSlider(clampSol($('mkArmy').value)); });
   $('mkArmyR').addEventListener('input', () => { $('mkArmy').value = fromSlider(+$('mkArmyR').value); });
   $('mkCancel').onclick = () => {
@@ -1955,7 +2010,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const nm = $('mkName').value.trim().replace(/\s+/g, ' ');
     if (!nm) { mkErr('Give your country a name.'); $('mkName').focus(); return; }
     if (!draft.states.length) { mkErr('Draw your land on the map first.'); return; }
-    if (!draft.capital) { mkErr('Place your capital: press Place capital, then click inside your land.'); return; }
+    if (!draft.capital) { mkErr('Place your capital: press Place capital, then click anywhere on the map.'); return; }
     if (countries.some(c => c.name.toLowerCase() === nm.toLowerCase())) { mkErr(`${nm} already exists. Pick a new name.`); return; }
     mkErr('');
     draft.name = nm;
@@ -1980,7 +2035,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   };
   function runRecognition() {
     if (!draft) return;
-    const A = analyze(draft.states), g = draft.gov;
+    const A = analyze(draft.states.filter(q => q.kind !== 'state')), g = draft.gov;
     draft.analysis = A;
     const hurt = new Set([...A.annexed, ...A.occupied.keys()]);
     const hurtNb = new Map();
@@ -2052,8 +2107,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (!draft || !recogView) return;
     const d = draft, A = d.analysis, v = recogView;
     const core = countries.length;
-    const ci = Math.max(0, inState([d.capital.x, d.capital.y]));
-    const order = [ci, ...d.states.map((q, k) => k).filter(k => k !== ci)];
+    const order = d.states.map((q, k) => k).filter(k => d.states[k].kind !== 'state');
     const rgb = d3.rgb(d.color);
     order.forEach((k, n) => {
       const st = d.states[k], i = countries.length;
@@ -2061,7 +2115,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       const xs = st.pts.map(q => q[0]), ys = st.pts.map(q => q[1]);
       const part = { c: i, d: ptsD(st.pts), cent, px, bb: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], custom: true };
       const km2 = Math.max(1, px * kmPerPx);
-      countries.push({ i, id: 'custom-' + n, name: n === 0 ? d.name : (st.name.trim() || `State ${k + 1}`), stateName: st.name.trim() || `State ${k + 1}`,
+      countries.push({ i, id: 'custom-' + n, name: n === 0 ? d.name : (st.name.trim() || 'Island'), stateName: n === 0 ? null : `Island: ${st.name.trim() || 'Island'}`,
         flag: d.flag, playable: true, canPlay: true, custom: true, home: n === 0 ? null : core, km2, parts: [part], px, ctr: cent,
         color: rgb.formatHex(), rgb: [rgb.r, rgb.g, rgb.b], base: nice(Math.max(100, Math.sqrt(km2) * 300)) });
       parts.push(part); owner.push(core); neighbors.push([]);
@@ -2070,6 +2124,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const touch = [...new Set([...A.touch, ...A.occupied.keys(), ...A.annexed])];
     mine.forEach(i => { neighbors[i] = [...touch, ...mine.filter(x => x !== i)]; touch.forEach(j => { (neighbors[j] = neighbors[j] || []).push(i); }); });
     A.annexed.forEach(c => { const e0 = owner[c]; owner[c] = core; if (e0 === c) { alive.delete(c); army.delete(c); } });
+    countries[core].states = d.states.filter(q => q.kind === 'state').map(q => ({ name: q.name.trim() || 'State', pts: q.pts }));
     countries[core].info = { title: d.gov.title(d.name), gov: d.gov.label, leaderTitle: d.gov.leader, leader: d.leader,
       capital: { ...d.capital }, lang: d.lang, hello: d.hello };
     army.set(core, d.army); alive.add(core);
