@@ -207,6 +207,33 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
 .cap { pointer-events: none; }
 .cap path { fill: #ffd34d; stroke: #1a1200; stroke-width: .8; }
 .cap text { font: 600 9px var(--mono); fill: #fff; paint-order: stroke; stroke: #000; stroke-width: 2.5px; }
+/* Build inside your country */
+#buildForm .card { border-color: #ffd34d; }
+#buildForm .eyebrow { color: #ffd34d; }
+.bdPop b { display: block; font: 600 28px var(--mono); font-variant-numeric: tabular-nums; color: #ffd34d; line-height: 1.1; }
+.bdPop span { font-size: 12px; color: var(--muted); }
+.bdGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.bdGrid button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; font-size: 11.5px; }
+.bdGrid button span, .bdLines button span { font-size: 18px; line-height: 1.15; }
+.bdLines button { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; }
+.pop { font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pop b { color: #ffd34d; font-size: 16px; font-weight: 500; }
+.buildLayer { pointer-events: none; }
+.buildLayer path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.buildLayer .rd { stroke: #4b5257; stroke-width: 3.4; }
+.buildLayer .rdc { stroke: #ffd34d; stroke-width: .8; stroke-dasharray: 3 4; }
+.buildLayer .rl { stroke: #2b1d12; stroke-width: 1.4; }
+.buildLayer .rlt { stroke: #2b1d12; stroke-width: 5; stroke-dasharray: 1.2 3.2; stroke-linecap: butt; }
+.buildLayer .bi circle { fill: rgba(8,18,22,.55); stroke: rgba(255,255,255,.75); stroke-width: .6; }
+.buildLayer .bi text { font-size: 11.5px; text-anchor: middle; dominant-baseline: central; }
+.buildLayer .man path { stroke-linecap: round; stroke-linejoin: round; vector-effect: none; }
+.buildLayer .man .o { stroke: #0b1418; stroke-width: 2.9; }
+.buildLayer .man .w { stroke: #fff; stroke-width: 1.5; }
+.buildLayer .man circle { fill: #fff; stroke: #0b1418; stroke-width: .7; }
+.buildLayer .veh rect { stroke: #0b1418; stroke-width: .35; }
+.buildLayer .plane path { fill: #fff; stroke: #0b1418; stroke-width: .5; vector-effect: none; }
+.buildLayer .fx { font-size: 9px; text-anchor: middle; }
+.buildLayer .bLine { stroke: #fff; stroke-width: 2; stroke-dasharray: 3 2; }
 .conquerErr { font-size: 12px; color: var(--red); min-height: 1em; margin-top: 4px; }
 .setup .actions { display: flex; gap: 8px; justify-content: flex-end; }
 
@@ -308,6 +335,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       <button id="btnReplays" type="button">Replays</button>
       <button id="btnConquer" type="button">Conquer the world</button>
       <button id="btnMake" type="button">Make a country</button>
+      <button id="btnEdit" type="button" hidden>Edit my country</button>
+      <button id="btnBuild" type="button" hidden>Build</button>
       <button id="btnAlly" type="button">Alliance</button>
       <button id="btnRandom" type="button">Random battle</button>
       <button id="btnAuto" type="button" aria-pressed="false">Auto battle</button>
@@ -329,6 +358,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     <span id="promptText">Pick a country to attack with</span>
     <span id="promptHint">Click any country on the map. Tiny countries are dots.</span>
     <span class="left"><b id="leftCount">–</b> nations left</span>
+    <span class="pop" id="popTag" hidden title="People living in your country right now">👥 <b id="popNum">0</b> people</span>
   </div>
 
   <div class="layout">
@@ -362,7 +392,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       <form class="setup" id="makerForm" hidden autocomplete="off">
         <div class="card">
           <div id="mkEdit" class="mkWrap">
-            <div class="eyebrow">Make your own country</div>
+            <div class="eyebrow" id="mkTitle">Make your own country</div>
             <div class="mk">
               <h4>Name and map color</h4>
               <div class="row"><input type="text" id="mkName" maxlength="30" placeholder="Your country's name" aria-label="Country name"><input type="color" id="mkColor" aria-label="Map color" title="Map color"></div>
@@ -370,7 +400,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
             <div class="mk">
               <h4>Land, states and islands</h4>
               <div class="row"><button type="button" class="tool" id="mkDraw">Draw land</button><button type="button" class="tool" id="mkCap">Place capital</button><button type="button" id="mkUndo">Undo</button></div>
-              <div class="small">Hold the mouse down and draw on the map. <b>The first shape you draw is your country.</b> Shapes you draw inside it are its <b>states</b>. Shapes outside it are separate pieces, like <b>islands</b>. You can name every state and island. Draw anywhere, even over other countries: the land you cover becomes yours. Scroll on the map to zoom in.</div>
+              <div class="small">Hold the mouse down and draw on the map. <b>The first shape you draw is your country.</b> Shapes you draw inside it, or outside it on land, are its <b>states</b>. Shapes out in the sea are <b>islands</b>. You can name every state and island. Draw anywhere, even over other countries: the land you cover becomes yours. Scroll on the map to zoom in.</div>
               <ol class="states" id="mkStates"></ol>
             </div>
             <div class="mk">
@@ -403,6 +433,10 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
               <h4>Language</h4>
               <div class="row"><input type="text" id="mkLang" maxlength="30" placeholder="Language name" aria-label="Language name"><input type="text" id="mkHello" maxlength="30" placeholder="How you say hello" aria-label="How you say hello in your language"></div>
             </div>
+            <div class="mk">
+              <h4>Currency</h4>
+              <div class="row"><input type="text" id="mkCur" maxlength="30" placeholder="Currency name, like Zorb" aria-label="Currency name"><input type="text" id="mkCurSym" maxlength="4" placeholder="Symbol" aria-label="Currency symbol" style="max-width:90px"></div>
+            </div>
             <div class="conquerErr" id="mkErr" aria-live="polite"></div>
             <div class="actions"><button type="button" id="mkCancel">Cancel</button><button type="button" class="primary" id="mkAsk">Ask the world →</button></div>
           </div>
@@ -416,6 +450,31 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
             <h4 class="yes">Recognize you</h4><ol class="rcList" id="rcYes"></ol>
             <h4 class="no">Refuse</h4><ol class="rcList" id="rcNo"></ol>
             <div class="actions"><button type="button" id="mkBack">← Back to editing</button><button type="button" class="primary" id="mkWar">Go to war!</button></div>
+          </div>
+        </div>
+      </form>
+      <form class="setup" id="buildForm" hidden autocomplete="off">
+        <div class="card">
+          <div class="mkWrap">
+            <div class="eyebrow" id="bdTitle">Build</div>
+            <div class="bdPop"><b id="bdPop">0</b><span>people live here right now</span></div>
+            <div class="small" id="bdStats"></div>
+            <div class="mk">
+              <h4>Roads and train tracks</h4>
+              <div class="row bdLines"><button type="button" class="tool" data-bt="road"><span>🛣️</span>Road</button><button type="button" class="tool" data-bt="rail"><span>🛤️</span>Train track</button></div>
+              <div class="small">Hold the mouse down and draw. Cars drive on roads, and trains run on train tracks.</div>
+            </div>
+            <div class="mk">
+              <h4>Buildings and places</h4>
+              <div class="bdGrid" id="bdGrid"></div>
+              <div class="small" id="bdHelp">Pick one, then click inside your country to place it. Drag the map to move around and scroll to zoom in.</div>
+            </div>
+            <div class="mk">
+              <div class="row"><button type="button" class="tool" data-bt="erase">✖ Remove things</button><button type="button" id="bdUndo">Undo</button></div>
+              <div class="small">The war keeps going while you build. If an enemy takes your land, everything built on it is destroyed.</div>
+            </div>
+            <div class="conquerErr" id="bdErr" aria-live="polite"></div>
+            <div class="actions"><button type="button" class="primary" id="bdDone">Done building</button></div>
           </div>
         </div>
       </form>
@@ -863,9 +922,12 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     } else if (phase === 'replay') {
       chip.textContent = 'Replay'; txt.textContent = `Battle #${replaying.n}: ${name(replaying.a)} attacks ${name(replaying.b)}`;
       hint.textContent = DESKTOP ? 'Press Exit at the top left to go back to the war.' : 'Change the replay speed or stop it in the Replays panel.';
+    } else if (phase === 'make' && draft && draft.editing) {
+      chip.textContent = 'Editing'; txt.textContent = `Editing ${name(myNation)} · the war is paused`;
+      hint.textContent = 'Draw inside your country or on other land for new states, in the sea for new islands. Press Save changes when you are done.';
     } else if (phase === 'make') {
       chip.textContent = 'New country'; txt.textContent = 'Draw your country on the map';
-      hint.textContent = 'Hold the mouse down and draw. Your first shape is your country. Draw inside it for states, outside it for islands.';
+      hint.textContent = 'Hold the mouse down and draw. Your first shape is your country. Draw inside it or on other land for states, in the sea for islands.';
     } else if (phase === 'recog') {
       chip.textContent = 'Recognition'; txt.textContent = `Does the world recognize ${draft ? draft.name : 'you'}?`;
       hint.textContent = 'Green says yes, red says no. Point at a country to see why.';
@@ -917,6 +979,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (info) {
       line(`${info.title} · Capital: ${info.capital.name}`);
       line(`${info.gov}${info.leader ? ` · ${info.leaderTitle} ${info.leader}` : ''} · Speaks ${info.lang}`);
+      if (info.cur) line(`Money: ${info.cur} (${info.curSym})`);
+      if (o === myNation && pop != null) line(`Population: ${Math.round(pop).toLocaleString('en-US')}`, '#ffd34d');
     }
     if (myNation != null && recogSet && o !== myNation && alive.has(myNation))
       line(recogSet.has(o) ? `Recognizes ${name(myNation)}` : `Does not recognize ${name(myNation)}`, recogSet.has(o) ? '#5fd38d' : '#ff7b7b');
@@ -1337,7 +1401,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   // Show the map and side panels exactly as they were just before that battle.
   function showRecState(rec) {
     setRemoved(rec.removed || new Set());
-    owner = rec.owner.slice(); alive = new Set(rec.alive);
+    owner = rec.owner.slice(); for (let i = owner.length; i < countries.length; i++) owner[i] = countries[i].home != null ? countries[i].home : i;
+    alive = new Set(rec.alive);
     alliances = rec.alliances; allyOf = rec.allyOf;
     $('allyList').innerHTML = rec.rail.allies; $('board').innerHTML = rec.rail.board; $('log').innerHTML = rec.rail.log;
     $('leftCount').textContent = alive.size;
@@ -1458,6 +1523,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
 
   function updateBoard() {
+    $('btnEdit').hidden = !(myNation != null && alive.has(myNation));
+    $('btnBuild').hidden = $('btnEdit').hidden;
     const total = countries.filter(c => c.playable).length;
     const rows = [...alive].map(e => ({ e, n: territories(e) })).sort((x, y) => y.n - x.n || army.get(y.e) - army.get(x.e)).slice(0, 6);
     $('board').innerHTML = rows.map(r =>
@@ -1758,6 +1825,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (countries.length > BASE_N) { countries.length = BASE_N; parts.length = BASE_PARTS; }
     neighbors = BASE_NB.map(a => a.slice());
     myNation = null; recogSet = null; recogView = null;
+    resetBuild();
     bindLand(); drawCustomEdge(); drawCapital();
   }
   function drawCapital() {
@@ -1776,22 +1844,26 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   function scaleMarks() {
     const k = 1 / Math.pow(zt.k, 0.55);
     gCap.selectAll('g').attr('transform', d => `translate(${d.x},${d.y}) scale(${k})`);
+    scaleBuild();
   }
   function renderDraft() {
     const st = draft ? draft.states : [];
-    gDraftLand.selectAll('path').data(st.filter(q => q.kind !== 'state')).join('path').attr('class', 'st').attr('d', q => ptsD(q.pts)).attr('fill', draft ? draft.color : null);
+    gDraftLand.selectAll('path').data(st.filter(isPiece)).join('path').attr('class', 'st').attr('d', q => ptsD(q.pts)).attr('fill', draft ? draft.color : null);
     draftClip.attr('d', st.length ? ptsD(st[0].pts) : null);
-    gDraftSub.selectAll('path').data(st.filter(q => q.kind === 'state')).join('path').attr('class', 'sub').attr('d', q => ptsD(q.pts));
+    gDraftSub.selectAll('path').data(st.filter(isInner)).join('path').attr('class', 'sub').attr('d', q => ptsD(q.pts));
     gDraftLine.selectAll('path').data(drawing ? [drawing] : []).join('path').attr('class', 'line').attr('d', q => 'M' + q.join('L'));
     drawCapital();
   }
   const inMain = pt => !!(draft && draft.states.length && probe.isPointInPath(new Path2D(ptsD(draft.states[0].pts)), pt[0], pt[1]));
   const inState = pt => draft ? draft.states.findIndex(q => probe.isPointInPath(new Path2D(ptsD(q.pts)), pt[0], pt[1])) : -1;
+  const curName = nm => $('mkCur').value.trim().replace(/\s+/g, ' ') || `${nm} coin`;
+  const curSym = nm => $('mkCurSym').value.trim() || (nm[0] || '¤').toUpperCase() + '¢';
   const mkErr = t => { $('mkErr').textContent = t; };
 
   function openMaker() {
     if (phase === 'make' || phase === 'recog') { $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (phase === 'battle') { say('Wait for this battle to finish, then make your country.'); return; }
+    if (building) closeBuild();
     if (saved) stopReplay(false);
     if (removeMode) setRemoveMode(false);
     setAuto(false);
@@ -1800,7 +1872,8 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('fc1').value = cols[0]; $('fc2').value = cols[1]; $('fc3').value = cols[2];
     $('mkColor').value = cols[0] === '#ffffff' || cols[0] === '#000000' ? cols[1] : cols[0];
     draft = { states: [], capital: null, color: $('mkColor').value };
-    ['mkName', 'mkCapName', 'mkLeader', 'mkLang', 'mkHello'].forEach(id => { $(id).value = ''; });
+    $('mkTitle').textContent = 'Make your own country'; $('mkAsk').textContent = 'Ask the world →';
+    ['mkName', 'mkCapName', 'mkLeader', 'mkLang', 'mkHello', 'mkCur', 'mkCurSym'].forEach(id => { $(id).value = ''; });
     $('mkGov').value = 'republic'; govChanged();
     $('mkArmy').value = 500000; $('mkArmyR').value = toSlider(500000);
     mkErr('');
@@ -1809,7 +1882,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('setup').hidden = true; $('conquerForm').hidden = true; $('storyForm').hidden = true;
     $('makerForm').hidden = false; $('mkEdit').hidden = false; $('mkRecog').hidden = true;
     setTool('draw'); updateStatesList(); renderDraft(); paint(); setPrompt();
-    $('battleBody').innerHTML = '<div class="idle">Draw your country on the map: hold the mouse down and draw a shape. The first shape is your country. Draw inside it to split it into states, or outside it to add islands and other separate pieces. You can draw anywhere, even over other countries or out in the sea.</div>';
+    $('battleBody').innerHTML = '<div class="idle">Draw your country on the map: hold the mouse down and draw a shape. The first shape is your country. Draw inside it to split it into states. Shapes outside it on land are also states, and shapes out in the sea are islands. You can draw anywhere, even over other countries or out in the sea.</div>';
     $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     $('mkName').focus({ preventScroll: true });
   }
@@ -1830,7 +1903,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     const nm = $('mkName').value.trim() || 'Your country';
     ul.innerHTML = draft.states.map((q, k) => k === 0
       ? `<li><span class="num">★</span><span class="main">${esc(nm)} <small>· the country</small></span>` +
-        `<button type="button" class="x" data-del="0" aria-label="Remove your country's land">×</button></li>`
+        (draft.editing ? '' : `<button type="button" class="x" data-del="0" aria-label="Remove your country's land">×</button>`) + '</li>'
       : `<li><span class="kind ${q.kind}">${q.kind}</span><input type="text" maxlength="30" data-k="${k}" value="${esc(q.name)}" aria-label="Name of ${q.kind} ${esc(q.name)}">` +
         `<button type="button" class="x" data-del="${k}" aria-label="Remove ${q.kind} ${esc(q.name)}">×</button></li>`).join('');
   }
@@ -1840,7 +1913,32 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   }
   function pieceKind(pts) {
     const inside = pts.filter(q => inMain(q)).length;
-    return inMain(d3.polygonCentroid(pts)) || inside >= pts.length / 2 ? 'state' : 'island';
+    if (inMain(d3.polygonCentroid(pts)) || inside >= pts.length / 2) return 'state';
+    return onLand(pts) ? 'state' : 'island';
+  }
+  // Is the inside of a shape mostly land (any country, not the sea)?
+  function onLand(pts) {
+    const sp = new Path2D(ptsD(pts));
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    const x0 = d3.min(xs), x1 = d3.max(xs), y0 = d3.min(ys), y1 = d3.max(ys);
+    const step = Math.max(.2, Math.sqrt((x1 - x0) * (y1 - y0) / 400));
+    const cands = parts.slice(0, BASE_PARTS).filter(q => !countries[q.c].removed && q.bb[1][0] >= x0 && q.bb[0][0] <= x1 && q.bb[1][1] >= y0 && q.bb[0][1] <= y1);
+    cands.forEach(q => { if (!q.p2d) q.p2d = new Path2D(q.d); });
+    let all = 0, land = 0;
+    for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
+      if (!probe.isPointInPath(sp, x, y)) continue;
+      all++;
+      if (cands.some(q => x >= q.bb[0][0] && x <= q.bb[1][0] && y >= q.bb[0][1] && y <= q.bb[1][1] && probe.isPointInPath(q.p2d, x, y))) land++;
+    }
+    return all > 0 && land / all >= .3;
+  }
+  // States inside the country only split it up; everything else is its own piece of land.
+  const isInner = q => q.kind === 'state' && !q.out;
+  const isPiece = q => !isInner(q);
+  function sortShape(q) {
+    const kind = pieceKind(q.pts);
+    const out = kind === 'state' && !inMain(d3.polygonCentroid(q.pts)) && q.pts.filter(r => inMain(r)).length < q.pts.length / 2;
+    return { kind, out };
   }
   function nextName(kind) {
     const n = draft.states.filter(q => q.kind === kind).length + 1;
@@ -1851,8 +1949,10 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     draft.states.forEach((q, k) => {
       const was = q.kind;
       if (k === 0) { q.kind = 'country'; q.name = ''; return; }
-      const nk = pieceKind(q.pts);
-      if (nk !== was) { q.name = nextName(nk); q.kind = nk; }
+      if (q.orig) return;
+      const nk = sortShape(q);
+      if (nk.kind !== was) q.name = nextName(nk.kind);
+      q.kind = nk.kind; q.out = nk.out;
     });
   }
   function autoCapital() {
@@ -1892,7 +1992,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
       const pts = drawing; drawing = null;
       if (draft && pts.length >= 4 && Math.abs(d3.polygonArea(pts)) > 1.5 / (zt.k * zt.k)) {
         const shape = { pts: pts.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]), name: '', kind: 'country' };
-        if (draft.states.length) { shape.kind = pieceKind(shape.pts); shape.name = nextName(shape.kind); }
+        if (draft.states.length) { Object.assign(shape, sortShape(shape)); shape.name = nextName(shape.kind); }
         draft.states.push(shape);
         autoCapital();
         mkErr(''); updateStatesList();
@@ -1904,10 +2004,13 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   $('makerForm').onsubmit = ev => ev.preventDefault();
   $('mkDraw').onclick = () => setTool(tool === 'draw' ? null : 'draw');
   $('mkCap').onclick = () => { if (!draft) return; setTool(tool === 'capital' ? 'draw' : 'capital'); };
-  $('mkUndo').onclick = () => { if (!draft || !draft.states.length) return; draft.states.pop(); reclassify(); dropCapitalIfOutside(); updateStatesList(); renderDraft(); };
+  $('mkUndo').onclick = () => { if (!draft || !draft.states.length) return;
+    if (draft.states[draft.states.length - 1].orig) { mkErr('Undo only takes back shapes you just drew. Use × to remove a state or island.'); return; }
+    draft.states.pop(); reclassify(); dropCapitalIfOutside(); updateStatesList(); renderDraft(); };
   $('mkStates').addEventListener('input', ev => { const k = ev.target.dataset.k; if (k != null && draft) draft.states[+k].name = ev.target.value; });
   $('mkStates').addEventListener('click', ev => {
     const b = ev.target.closest('[data-del]'); if (!b || !draft) return;
+    if (draft.editing && +b.dataset.del === 0) return;
     draft.states.splice(+b.dataset.del, 1); reclassify(); dropCapitalIfOutside(); updateStatesList(); renderDraft();
   });
   $('mkColor').addEventListener('input', () => { if (draft) { draft.color = $('mkColor').value; renderDraft(); } });
@@ -1917,6 +2020,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   $('mkArmy').addEventListener('input', () => { $('mkArmyR').value = toSlider(clampSol($('mkArmy').value)); });
   $('mkArmyR').addEventListener('input', () => { $('mkArmy').value = fromSlider(+$('mkArmyR').value); });
   $('mkCancel').onclick = () => {
+    if (draft && draft.editing) { leaveEditor('No changes made. The war goes on.'); return; }
     closeMaker(); phase = 'pickA'; selA = selB = null;
     paint(); setPrompt(); drawCapital();
     $('battleBody').innerHTML = '<div class="idle">Choose an attacker, then who it attacks, then set how many soldiers each side has.</div>';
@@ -2007,6 +2111,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   // Every country decides whether it recognizes your new country.
   $('mkAsk').onclick = () => {
     if (!draft) return;
+    if (draft.editing) { saveEdit(); return; }
     const nm = $('mkName').value.trim().replace(/\s+/g, ' ');
     if (!nm) { mkErr('Give your country a name.'); $('mkName').focus(); return; }
     if (!draft.states.length) { mkErr('Draw your land on the map first.'); return; }
@@ -2019,6 +2124,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     draft.army = clampSol($('mkArmy').value);
     draft.lang = $('mkLang').value.trim() || `${nm}ish`;
     draft.hello = $('mkHello').value.trim();
+    draft.cur = curName(nm); draft.curSym = curSym(nm);
     draft.capital.name = $('mkCapName').value.trim() || `${nm} City`;
     draft.flag = fc.toDataURL('image/png');
     setTool(null);
@@ -2035,7 +2141,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
   };
   function runRecognition() {
     if (!draft) return;
-    const A = analyze(draft.states.filter(q => q.kind !== 'state')), g = draft.gov;
+    const A = analyze(draft.states.filter(isPiece)), g = draft.gov;
     draft.analysis = A;
     const hurt = new Set([...A.annexed, ...A.occupied.keys()]);
     const hurtNb = new Map();
@@ -2060,7 +2166,7 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     $('mkEdit').hidden = true; $('mkRecog').hidden = false;
     $('rcFlag').src = draft.flag;
     $('rcTitle').textContent = g.title(draft.name);
-    $('rcSub').textContent = `${g.label}${draft.leader ? ` led by ${g.leader} ${draft.leader}` : ''} · Capital: ${draft.capital.name} · Speaks ${draft.lang}`;
+    $('rcSub').textContent = `${g.label}${draft.leader ? ` led by ${g.leader} ${draft.leader}` : ''} · Capital: ${draft.capital.name} · Speaks ${draft.lang} · Money: ${draft.cur} (${draft.curSym})`;
     const took = [...A.annexed].map(name), cut = [...A.occupied.keys()].map(name);
     $('rcTaken').textContent = (took.length ? `Taken over completely: ${took.join(', ')}. ` : '') + (cut.length ? `Land taken from: ${cut.join(', ')}.` : '');
     $('rcTaken').hidden = !took.length && !cut.length;
@@ -2107,31 +2213,22 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     if (!draft || !recogView) return;
     const d = draft, A = d.analysis, v = recogView;
     const core = countries.length;
-    const order = d.states.map((q, k) => k).filter(k => d.states[k].kind !== 'state');
+    const order = d.states.map((q, k) => k).filter(k => isPiece(d.states[k]));
     const rgb = d3.rgb(d.color);
-    order.forEach((k, n) => {
-      const st = d.states[k], i = countries.length;
-      const px = Math.abs(d3.polygonArea(st.pts)), cent = d3.polygonCentroid(st.pts);
-      const xs = st.pts.map(q => q[0]), ys = st.pts.map(q => q[1]);
-      const part = { c: i, d: ptsD(st.pts), cent, px, bb: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], custom: true };
-      const km2 = Math.max(1, px * kmPerPx);
-      countries.push({ i, id: 'custom-' + n, name: n === 0 ? d.name : (st.name.trim() || 'Island'), stateName: n === 0 ? null : `Island: ${st.name.trim() || 'Island'}`,
-        flag: d.flag, playable: true, canPlay: true, custom: true, home: n === 0 ? null : core, km2, parts: [part], px, ctr: cent,
-        color: rgb.formatHex(), rgb: [rgb.r, rgb.g, rgb.b], base: nice(Math.max(100, Math.sqrt(km2) * 300)) });
-      parts.push(part); owner.push(core); neighbors.push([]);
-    });
+    order.forEach((k, n) => addPiece(core, d.states[k], n === 0, d.name, d.flag, rgb));
     const mine = d3.range(core, countries.length);
     const touch = [...new Set([...A.touch, ...A.occupied.keys(), ...A.annexed])];
     mine.forEach(i => { neighbors[i] = [...touch, ...mine.filter(x => x !== i)]; touch.forEach(j => { (neighbors[j] = neighbors[j] || []).push(i); }); });
     A.annexed.forEach(c => { const e0 = owner[c]; owner[c] = core; if (e0 === c) { alive.delete(c); army.delete(c); } });
-    countries[core].states = d.states.filter(q => q.kind === 'state').map(q => ({ name: q.name.trim() || 'State', pts: q.pts }));
-    countries[core].info = { title: d.gov.title(d.name), gov: d.gov.label, leaderTitle: d.gov.leader, leader: d.leader,
-      capital: { ...d.capital }, lang: d.lang, hello: d.hello };
+    countries[core].states = d.states.filter(isInner).map(q => ({ name: q.name.trim() || 'State', pts: q.pts }));
+    countries[core].info = { title: d.gov.title(d.name), gov: d.gov.label, govKey: d.gov.k, leaderTitle: d.gov.leader, leader: d.leader,
+      capital: { ...d.capital }, lang: d.lang, hello: d.hello, cur: d.cur, curSym: d.curSym };
     army.set(core, d.army); alive.add(core);
     myNation = core; recogSet = new Set(v.yes);
     const y = v.yes.size, n = v.res.length - y;
     logLine(`${d.gov.title(d.name)} declares independence! Its capital is ${d.capital.name}.`, 'up');
     if (d.hello) logLine(`In ${d.lang}, "hello" is "${d.hello}".`, 'al');
+    logLine(`${d.name} pays with the ${d.cur} (${d.curSym}).`, 'al');
     logLine(`${y} countries recognize ${d.name}, ${n} refuse.`, 'al');
     if (A.annexed.size) logLine(`${d.name} took over ${[...A.annexed].map(name).join(', ')}`, 'cb');
     if (A.occupied.size) logLine(`${d.name} took land from ${[...A.occupied.keys()].map(name).join(', ')}`, 'cb');
@@ -2141,6 +2238,464 @@ button.primary { background: var(--amber); color: #1b1304; border-color: var(--a
     paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); drawCapital();
     $('battleBody').innerHTML = `<div class="idle">${esc(d.name)} is ready for war. Click a country to attack it, or press Auto battle and watch.</div>`;
   };
+
+  function addPiece(core, st, isCore, nm, flag, rgb) {
+    const i = countries.length;
+    const px = Math.abs(d3.polygonArea(st.pts)), cent = d3.polygonCentroid(st.pts);
+    const xs = st.pts.map(q => q[0]), ys = st.pts.map(q => q[1]);
+    const part = { c: i, d: ptsD(st.pts), pts: st.pts, cent, px, bb: [[d3.min(xs), d3.min(ys)], [d3.max(xs), d3.max(ys)]], custom: true };
+    const km2 = Math.max(1, px * kmPerPx);
+    const lbl = st.kind === 'state' ? 'State' : 'Island', isl = (st.name || '').trim() || lbl;
+    countries.push({ i, id: 'custom-' + i, name: isCore ? nm : isl, stateName: isCore ? null : `${lbl}: ${isl}`, pieceKind: isCore ? 'country' : st.kind,
+      flag, playable: true, canPlay: true, custom: true, home: isCore ? null : core, km2, parts: [part], px, ctr: cent,
+      color: rgb.formatHex(), rgb: [rgb.r, rgb.g, rgb.b], base: nice(Math.max(100, Math.sqrt(km2) * 300)) });
+    parts.push(part); owner.push(core); neighbors.push([]);
+    return i;
+  }
+
+  // ---------- keep editing your country during the war ----------
+  function openEditor() {
+    if (myNation == null || !alive.has(myNation)) return;
+    if (phase === 'make' || phase === 'recog') { $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (!['pickA', 'pickB', 'setup', 'allyA', 'allyB'].includes(phase)) { $('promptHint').textContent = 'Wait for this battle to finish, then edit your country.'; return; }
+    if (removeMode) setRemoveMode(false);
+    if (building) closeBuild();
+    clearTimeout(autoTimer);
+    const C = countries[myNation], info = C.info;
+    $('setup').hidden = true; $('conquerForm').hidden = true; $('storyForm').hidden = true; setAllyButton(false);
+    const pieces = countries.filter(c => c.home === myNation && !c.removed && c.canPlay);
+    draft = { editing: true, color: C.color, capital: { ...info.capital },
+      states: [{ pts: C.parts[0].pts, name: '', kind: 'country', orig: true, ref: myNation },
+        ...(C.states || []).map(q => ({ pts: q.pts, name: q.name, kind: 'state', orig: true })),
+        ...pieces.map(c => ({ pts: c.parts[0].pts, name: c.name, kind: c.pieceKind === 'state' ? 'state' : 'island', out: c.pieceKind === 'state', orig: true, ref: c.i }))] };
+    $('mkTitle').textContent = `Edit ${C.name}`; $('mkAsk').textContent = 'Save changes';
+    $('mkName').value = C.name; $('mkColor').value = C.color; $('mkCapName').value = info.capital.name || '';
+    $('mkGov').value = info.govKey || (GOVS.find(g => g.label === info.gov) || GOVS[0]).k; govChanged();
+    $('mkLeader').value = info.leader || ''; $('mkLang').value = info.lang || ''; $('mkHello').value = info.hello || ''; $('mkCur').value = info.cur || ''; $('mkCurSym').value = info.curSym || '';
+    $('mkArmy').value = army.get(myNation); $('mkArmyR').value = toSlider(army.get(myNation));
+    mkErr('');
+    draft.flag = C.flag;
+    const img = new Image();
+    img.onload = () => { fx.save(); fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, 300, 200); fx.drawImage(img, 0, 0, 300, 200); fx.restore(); flagChanged(); };
+    img.src = C.flag;
+    phase = 'make'; selA = selB = null;
+    $('makerForm').hidden = false; $('mkEdit').hidden = false; $('mkRecog').hidden = true;
+    setTool('draw'); updateStatesList(); renderDraft(); paint(); setPrompt();
+    $('battleBody').innerHTML = `<div class="idle">The war is paused while you edit ${esc(C.name)}. Change anything you like. Draw inside your country for new states. Draw outside it on land for outside states, or in the sea for islands: those take the land they cover. Press <b>Save changes</b> to go back to the war.</div>`;
+    $('makerForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function leaveEditor(msg) {
+    closeMaker();
+    phase = 'pickA'; selA = selB = null;
+    paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); drawCapital();
+    $('battleBody').innerHTML = `<div class="idle">${msg}</div>`;
+    if (auto) scheduleAuto();
+  }
+  function saveEdit() {
+    const d = draft, core = myNation, C = countries[core];
+    if (core == null || !alive.has(core)) { leaveEditor('Your country is gone.'); return; }
+    const nm = $('mkName').value.trim().replace(/\s+/g, ' ');
+    if (!nm) { mkErr('Give your country a name.'); $('mkName').focus(); return; }
+    if (countries.some(c => c.i !== core && c.home !== core && c.name.toLowerCase() === nm.toLowerCase())) { mkErr(`${nm} already exists. Pick a new name.`); return; }
+    if (!d.capital) { mkErr('Place your capital: press Place capital, then click anywhere on the map.'); return; }
+    const g = GOVS.find(x => x.k === $('mkGov').value) || GOVS[0];
+    const oldName = C.name, rgb = d3.rgb($('mkColor').value), flag = fc.toDataURL('image/png');
+    C.name = nm;
+    countries.forEach(c => { if (c.i === core || c.home === core) { c.color = rgb.formatHex(); c.rgb = [rgb.r, rgb.g, rgb.b]; c.flag = flag; } });
+    const oldCur = C.info.cur;
+    C.info = { title: g.title(nm), gov: g.label, govKey: g.k, leaderTitle: g.leader, leader: $('mkLeader').value.trim(),
+      capital: { x: d.capital.x, y: d.capital.y, name: $('mkCapName').value.trim() || `${nm} City` },
+      lang: $('mkLang').value.trim() || `${nm}ish`, hello: $('mkHello').value.trim(), cur: curName(nm), curSym: curSym(nm) };
+    if (oldCur && oldCur !== C.info.cur) logLine(`${nm} switched its money from the ${oldCur} to the ${C.info.cur} (${C.info.curSym})`, 'al');
+    army.set(core, clampSol($('mkArmy').value));
+    C.states = d.states.filter(isInner).map(q => ({ name: q.name.trim() || 'State', pts: q.pts }));
+    // Islands: rename the ones you kept, sink the ones you removed, add the new ones.
+    const keep = new Set(d.states.filter(q => q.ref != null).map(q => q.ref));
+    countries.forEach(c => { if (c.home === core && c.canPlay && !keep.has(c.i)) { c.removed = true; c.canPlay = false; c.playable = false; } });
+    d.states.forEach(q => { if (q.ref != null && q.ref !== core) { const c = countries[q.ref], lbl = q.kind === 'state' ? 'State' : 'Island'; c.name = q.name.trim() || lbl; c.stateName = `${lbl}: ${c.name}`; } });
+    const fresh = d.states.filter(q => isPiece(q) && q.kind !== 'country' && q.ref == null);
+    if (oldName !== nm) logLine(`${oldName} is now called ${nm}`, 'al');
+    if (fresh.length) {
+      const A = analyze(fresh), start = countries.length;
+      fresh.forEach(st => addPiece(core, st, false, nm, flag, rgb));
+      const mine = d3.range(start, countries.length);
+      const touch = [...new Set([...A.touch, ...A.occupied.keys(), ...A.annexed])];
+      mine.forEach(i => { neighbors[i] = [...touch, core]; neighbors[core].push(i); touch.forEach(j => { (neighbors[j] = neighbors[j] || []).push(i); }); });
+      const took = [], losers = new Set();
+      A.annexed.forEach(c => { const e0 = owner[c]; if (e0 === core) return; owner[c] = core; losers.add(e0); took.push(countries[c].name); });
+      if (took.length) logLine(`${nm} took over ${took.join(', ')}`, 'cb');
+      const cut = [...A.occupied.keys()].filter(c => owner[c] !== core).map(c => countries[c].name);
+      if (cut.length) logLine(`${nm} took land from ${cut.join(', ')}`, 'cb');
+      losers.forEach(e0 => {
+        if (!alive.has(e0) || territories(e0) > 0) return;
+        alive.delete(e0); army.delete(e0);
+        const al = leaveAlliance(e0);
+        logLine(`${name(e0)} was swallowed by ${nm}`, 'cb');
+        if (al && al.gone) logLine(`The ${al.name} has fallen apart`, 'al');
+        if (conquest === e0) { conquest = null; setAuto(false); }
+      });
+    }
+    logLine(`${nm} changed its country`, 'al');
+    closeMaker(); bindLand();
+    gFlags.selectAll('g.flag').filter(f => f.e === core).select('image').attr('href', flag);
+    if (alive.size <= 1) {
+      phase = 'over'; setAuto(false);
+      paint(); drawBorders(); updateBoard(); updateAllies(); setPrompt(); drawCapital();
+      if (alive.size === 1) showVictory([...alive][0]);
+      return;
+    }
+    checkLastAlliance();
+    leaveEditor(`Changes saved. ${esc(nm)} is back in the war.`);
+  }
+  $('btnEdit').onclick = openEditor;
+
+  // ---------- build inside your country: roads, train tracks, buildings, and the people who live there ----------
+  var BUILD_ON = false;
+  const BUILDS = [
+    { k: 'house', e: '🏠', label: 'House', room: 5000, tip: 'Homes for 5,000 people' },
+    { k: 'apart', e: '🏢', label: 'Apartments', room: 60000, tip: 'Homes for 60,000 people' },
+    { k: 'hospital', e: '🏥', label: 'Hospital', tip: 'Babies are born here' },
+    { k: 'school', e: '🏫', label: 'School', tip: 'Kids walk to school' },
+    { k: 'factory', e: '🏭', label: 'Factory', tip: 'Makes 150 new soldiers every second' },
+    { k: 'shop', e: '🏪', label: 'Shop', tip: 'People go shopping' },
+    { k: 'park', e: '🌳', label: 'Park', tip: 'People go for walks' },
+    { k: 'stadium', e: '🏟️', label: 'Stadium', tip: 'People watch games' },
+    { k: 'airport', e: '🛫', label: 'Airport', tip: 'Build two or more and planes fly between them' },
+    { k: 'power', e: '⚡', label: 'Power plant', tip: 'Keeps the lights on' },
+    { k: 'castle', e: '🏰', label: 'Castle', tip: 'For your leader' },
+    { k: 'harbor', e: '⚓', label: 'Harbor', tip: 'Ships come and go' },
+  ];
+  const BK = Object.fromEntries(BUILDS.map(b => [b.k, b]));
+  const DENS = 25; // people per km² of land
+  const gBuild = frontRoot.insert('g', '.draft').attr('class', 'buildLayer');
+  const gRoadA = gBuild.append('g'), gRoadB = gBuild.append('g'), gRailA = gBuild.append('g'), gRailB = gBuild.append('g');
+  const gIcons = gBuild.append('g'), gMove = gBuild.append('g'), gPeople = gBuild.append('g'), gSky = gBuild.append('g'), gFx = gBuild.append('g');
+  const gBLine = gBuild.append('path').attr('class', 'bLine');
+  const buildPad = frontRoot.append('rect').attr('class', 'drawPad').attr('x', -W).attr('y', -H).attr('width', W * 3).attr('height', H * 3).style('display', 'none');
+  $('bdGrid').innerHTML = BUILDS.map(b => `<button type="button" class="tool" data-bt="${b.k}" title="${b.tip}"><span>${b.e}</span>${b.label}</button>`).join('');
+
+  let building = false, bTool = null, bLine = null, bItems = [], bSeq = 0, landList = [], bHist = [];
+  let pop = null, popKm = 0, born = 0, solAcc = 0, lastBirthFx = 0, people = [], movers = new Map(), planes = [];
+  const isLine = t => t === 'road' || t === 'rail';
+  const bErr = t => { $('bdErr').textContent = t; };
+  const lineD = pts => 'M' + pts.map(q => q[0] + ',' + q[1]).join('L');
+  const count = k => bItems.filter(b => b.t === k).length;
+  const figScale = () => 1 / Math.pow(zt.k, .78);
+
+  // Your land: every piece of the map your nation owns right now, including land it conquered.
+  function refreshLand() {
+    landList = myNation != null && alive.has(myNation) ? parts.filter(q => owner[q.c] === myNation && countries[q.c].playable && q.bb) : [];
+  }
+  function inLand(x, y) {
+    for (const q of landList) {
+      if (x < q.bb[0][0] || x > q.bb[1][0] || y < q.bb[0][1] || y > q.bb[1][1]) continue;
+      if (!q.p2d) q.p2d = new Path2D(q.d);
+      if (probe.isPointInPath(q.p2d, x, y)) return true;
+    }
+    return false;
+  }
+  function randomLandPoint() {
+    if (!landList.length) return null;
+    const w = landList.map(q => Math.max(.01, (q.bb[1][0] - q.bb[0][0]) * (q.bb[1][1] - q.bb[0][1])));
+    for (let tries = 0; tries < 40; tries++) {
+      let r = Math.random() * d3.sum(w), k = 0;
+      while (r > w[k] && k < w.length - 1) r -= w[k++];
+      const q = landList[k], x = rand(q.bb[0][0], q.bb[1][0]), y = rand(q.bb[0][1], q.bb[1][1]);
+      if (!q.p2d) q.p2d = new Path2D(q.d);
+      if (probe.isPointInPath(q.p2d, x, y)) return [x, y];
+    }
+    return null;
+  }
+  function myKm() { let t = 0; owner.forEach((o, i) => { if (o === myNation && countries[i].playable) t += countries[i].km2 || 0; }); return t; }
+  const room = () => popKm * DENS * 1.15 + d3.sum(bItems, b => (BK[b.t] && BK[b.t].room) || 0);
+
+  // ---------- the build panel ----------
+  function openBuild() {
+    if (myNation == null || !alive.has(myNation)) return;
+    if (building) { closeBuild(); return; }
+    if (phase === 'make' || phase === 'recog') { say('Finish making or editing your country first, then build.'); return; }
+    if (saved) { say('Leave the replays first, then build.'); return; }
+    if (removeMode) setRemoveMode(false);
+    building = true; refreshLand(); bErr('');
+    $('bdTitle').textContent = `Build in ${name(myNation)}`;
+    $('buildForm').hidden = false; $('btnBuild').classList.add('on'); $('btnBuild').textContent = 'Stop building';
+    setBTool('road'); updatePop(); zoomToMine();
+    $('buildForm').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function closeBuild() {
+    building = false; bLine = null; setBTool(null); renderBLine();
+    $('buildForm').hidden = true; $('btnBuild').classList.remove('on'); $('btnBuild').textContent = 'Build';
+  }
+  function setBTool(t) {
+    bTool = t;
+    buildPad.style('display', building && t ? null : 'none').classed('cap', !!t && !isLine(t));
+    document.querySelectorAll('#buildForm [data-bt]').forEach(b => b.classList.toggle('on', b.dataset.bt === t));
+    const b = BK[t];
+    $('bdHelp').textContent = b ? `${b.e} ${b.label}: ${b.tip}. Click inside your country to place it.` : t === 'erase' ? 'Click on anything you built to remove it.' : 'Pick one, then click inside your country to place it. Drag the map to move around and scroll to zoom in.';
+  }
+  function zoomToMine() {
+    if (!landList.length) return;
+    const x0 = d3.min(landList, q => q.bb[0][0]), x1 = d3.max(landList, q => q.bb[1][0]);
+    const y0 = d3.min(landList, q => q.bb[0][1]), y1 = d3.max(landList, q => q.bb[1][1]);
+    const k = Math.max(1, Math.min(10, .8 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
+    front.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k));
+  }
+  $('btnBuild').onclick = openBuild;
+  $('bdDone').onclick = closeBuild;
+  $('buildForm').addEventListener('submit', ev => ev.preventDefault());
+  $('buildForm').addEventListener('click', ev => { const b = ev.target.closest('[data-bt]'); if (b) { bErr(''); setBTool(b.dataset.bt); } });
+  $('bdUndo').onclick = () => {
+    const h = bHist.pop(); if (!h) return;
+    if (h.add) bItems = bItems.filter(b => b !== h.add);
+    else if (!bItems.includes(h.del)) bItems.push(h.del);
+    bErr(''); renderBuild(); updatePop();
+  };
+
+  buildPad
+    .on('mousedown touchstart', ev => { if (isLine(bTool)) ev.stopPropagation(); })
+    .on('pointerdown', ev => {
+      if (!building || !isLine(bTool)) return;
+      ev.stopPropagation(); ev.preventDefault();
+      refreshLand();
+      const q = ptr(ev);
+      if (!inLand(q[0], q[1])) { bErr(`Start inside ${name(myNation)}.`); return; }
+      bErr(''); bLine = [q]; renderBLine();
+    })
+    .on('pointermove', ev => {
+      if (!bLine) return;
+      const q = ptr(ev), l = bLine[bLine.length - 1];
+      if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= 2 / zt.k) { bLine.push(q); renderBLine(); }
+    })
+    .on('pointerup pointercancel', () => {
+      if (!bLine) return;
+      const pts = bLine.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]); bLine = null; renderBLine();
+      if (pts.length < 2) return;
+      if (pts.filter(q => inLand(q[0], q[1])).length < pts.length * .8) { bErr(`${bTool === 'road' ? 'Roads' : 'Train tracks'} have to stay inside ${name(myNation)}.`); return; }
+      addItem({ t: bTool, pts });
+    })
+    .on('click', ev => {
+      if (!building || !bTool || isLine(bTool)) return;
+      refreshLand();
+      const q = ptr(ev);
+      if (bTool === 'erase') { eraseAt(q); return; }
+      if (!inLand(q[0], q[1])) { bErr(`Put it inside ${name(myNation)}.`); return; }
+      addItem({ t: bTool, x: +q[0].toFixed(2), y: +q[1].toFixed(2) });
+    });
+
+  function addItem(b) {
+    b.id = ++bSeq; bItems.push(b); bHist.push({ add: b }); bErr('');
+    const n = count(b.t), nm = name(myNation);
+    if (b.t === 'hospital' && n === 1) logLine(`${nm} opened its first hospital. Babies are being born!`, 'up');
+    if (b.t === 'airport' && n === 2) logLine(`Planes are flying between ${nm}'s airports`, 'al');
+    if (b.t === 'rail' && n === 1) logLine(`The first train in ${nm} leaves the station`, 'al');
+    renderBuild(); updatePop();
+  }
+  function segDist(q, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l)) : 0;
+    return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+  }
+  function eraseAt(q) {
+    let best = null, bd = 10 / zt.k;
+    bItems.forEach(b => {
+      const d = b.pts ? d3.min(b.pts.slice(1), (r, k) => segDist(q, b.pts[k], r)) : Math.hypot(q[0] - b.x, q[1] - b.y);
+      if (d < bd) { bd = d; best = b; }
+    });
+    if (!best) { bErr('Nothing there. Click right on something you built.'); return; }
+    bItems = bItems.filter(b => b !== best); bHist.push({ del: best }); bErr(''); renderBuild(); updatePop();
+  }
+  function renderBLine() { gBLine.attr('d', bLine && bLine.length > 1 ? lineD(bLine) : null); }
+
+  // ---------- drawing what you built ----------
+  function renderBuild() {
+    const roads = bItems.filter(b => b.t === 'road'), rails = bItems.filter(b => b.t === 'rail'), icons = bItems.filter(b => !b.pts);
+    gRoadA.selectAll('path').data(roads, b => b.id).join('path').attr('class', 'rd').attr('d', b => lineD(b.pts));
+    gRoadB.selectAll('path').data(roads, b => b.id).join('path').attr('class', 'rdc').attr('d', b => lineD(b.pts));
+    gRailA.selectAll('path').data(rails, b => b.id).join('path').attr('class', 'rlt').attr('d', b => lineD(b.pts));
+    gRailB.selectAll('path').data(rails, b => b.id).join('path').attr('class', 'rl').attr('d', b => lineD(b.pts));
+    gIcons.selectAll('g').data(icons, b => b.id).join(e => { const g = e.append('g'); g.append('circle').attr('r', 8.5); g.append('text'); g.append('title'); return g; })
+      .attr('class', b => 'bi ' + b.t).call(g => { g.select('text').text(b => BK[b.t].e); g.select('title').text(b => BK[b.t].label); });
+    syncMovers(); scaleBuild();
+  }
+  function scaleBuild() {
+    if (!BUILD_ON) return;
+    const k = 1 / Math.pow(zt.k, .75);
+    gIcons.selectAll('g').attr('transform', b => `translate(${b.x},${b.y}) scale(${k})`);
+  }
+  function resetBuild() {
+    if (!BUILD_ON) return;
+    if (building) closeBuild();
+    bItems = []; bHist = []; pop = null; popKm = 0; born = 0; solAcc = 0; landList = [];
+    people.forEach(m => m.el.remove()); people = [];
+    planes.forEach(m => m.el.remove()); planes = [];
+    renderBuild(); updatePop();
+  }
+
+  // Cars on roads and trains on tracks drive back and forth.
+  function syncMovers() {
+    const lines = bItems.filter(b => b.pts);
+    movers.forEach((m, id) => { if (!lines.some(b => b.id === id)) { m.el.remove(); movers.delete(id); } });
+    lines.forEach(b => {
+      if (movers.has(b.id)) return;
+      if (!b.cum) { b.cum = [0]; for (let k = 1; k < b.pts.length; k++) b.cum.push(b.cum[k - 1] + Math.hypot(b.pts[k][0] - b.pts[k - 1][0], b.pts[k][1] - b.pts[k - 1][1])); b.len = b.cum[b.cum.length - 1]; }
+      const el = gMove.append('g').attr('class', 'veh');
+      const n = b.t === 'rail' ? 3 : 1;
+      for (let k = 0; k < n; k++) {
+        el.append('rect').attr('x', b.t === 'rail' ? -1.6 : -1.3).attr('y', b.t === 'rail' ? -.8 : -.75).attr('width', b.t === 'rail' ? 3.2 : 2.6).attr('height', b.t === 'rail' ? 1.6 : 1.5).attr('rx', .4)
+          .attr('fill', b.t === 'rail' ? (k ? '#d9dee2' : '#d8333a') : pick(['#ff5d5d', '#4fa3ff', '#ffd34d', '#ffffff', '#6fd08c', '#ff9e3d']));
+      }
+      movers.set(b.id, { b, d: Math.random() * b.len, dir: 1, el, train: b.t === 'rail' });
+    });
+  }
+  function along(b, d) {
+    d = Math.max(0, Math.min(b.len, d));
+    let k = 1; while (k < b.cum.length - 1 && b.cum[k] < d) k++;
+    const a = b.pts[k - 1], c = b.pts[k], seg = b.cum[k] - b.cum[k - 1] || 1, t = (d - b.cum[k - 1]) / seg;
+    return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI];
+  }
+
+  // ---------- people: stickmen like the ones on signs ----------
+  const POSE = {
+    A: 'M0,-4.4L0,.6M-2.4,-.6L0,-3.9L2.4,-.6M-2.1,4.7L0,.6L2.1,4.7',
+    B: 'M0,-4.4L0,.6M-1.1,-.3L0,-3.9L1.1,-.3M-.6,4.7L0,.6L.6,4.7',
+    S: 'M0,-4.4L0,.6M-1.5,-.4L0,-3.9L1.5,-.4M-1.1,4.7L0,.6L1.1,4.7',
+  };
+  const targetFigs = () => pop ? Math.min(60, Math.max(3, Math.round(Math.sqrt(pop) / 70))) : 0;
+  function newMan(q, baby) {
+    const el = gPeople.append('g').attr('class', 'man');
+    el.append('path').attr('class', 'o'); el.append('path').attr('class', 'w');
+    el.append('circle').attr('cy', -6.3).attr('r', 1.55);
+    return { x: q[0], y: q[1], tx: null, ty: null, wait: Math.random() * 2, ph: Math.random() * 2, el, baby: !!baby, age: 0, pose: null };
+  }
+  function setPose(m, ps) { if (m.pose === ps) return; m.pose = ps; m.el.selectAll('path').attr('d', POSE[ps]); }
+  function manTarget() {
+    const r = Math.random(), icons = bItems.filter(b => !b.pts), lines = bItems.filter(b => b.pts);
+    if (r < .45 && icons.length) { const b = pick(icons); return [b.x + rand(-2, 2) * figScale(), b.y + rand(-1, 2) * figScale()]; }
+    if (r < .7 && lines.length) { const q = pick(pick(lines).pts); return [q[0], q[1]]; }
+    return randomLandPoint();
+  }
+  function stepMan(m, dt, sc) {
+    m.age += dt;
+    if (m.wait > 0) { m.wait -= dt; setPose(m, 'S'); return; }
+    if (m.tx == null) { const t = manTarget(); if (!t) return; m.tx = t[0]; m.ty = t[1]; }
+    const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), v = 5 * sc * dt * (m.baby && m.age < 4 ? .6 : 1);
+    if (d <= v) { m.x = m.tx; m.y = m.ty; m.tx = null; m.wait = rand(.4, 2.6); }
+    else { m.x += dx / d * v; m.y += dy / d * v; }
+    setPose(m, Math.floor(m.age * 5 + m.ph) % 2 ? 'A' : 'B');
+  }
+  // A baby is born: a small stickman walks out of a hospital.
+  function babyAt(h) {
+    if (!h) return;
+    const want = targetFigs();
+    if (people.length >= want && people.length) { const k = Math.floor(Math.random() * people.length); people[k].el.remove(); people.splice(k, 1); }
+    const m = newMan([h.x, h.y + 3 * figScale()], true); m.wait = .3; people.push(m);
+    const sc = figScale();
+    const t = gFx.append('text').attr('class', 'fx').text('👶').attr('transform', `translate(${h.x},${h.y - 6 * sc}) scale(${sc})`).attr('opacity', 1);
+    t.transition().duration(1500).ease(d3.easeCubicOut).attr('transform', `translate(${h.x},${h.y - 16 * sc}) scale(${sc})`).attr('opacity', 0).remove();
+  }
+
+  // ---------- planes between airports ----------
+  const PLANE = 'M5,0L1.2,-1L-.8,-5L-2,-5L-.9,-1L-3.9,-1L-4.9,-2.5L-5.7,-2.5L-5.1,0L-5.7,2.5L-4.9,2.5L-3.9,1L-.9,1L-2,5L-.8,5L1.2,1Z';
+  function syncPlanes() {
+    const ports = bItems.filter(b => b.t === 'airport');
+    const want = ports.length >= 2 ? Math.min(8, ports.length) : 0;
+    planes = planes.filter(p => { const ok = ports.includes(p.a) && ports.includes(p.b); if (!ok) p.el.remove(); return ok; });
+    while (planes.length > want) planes.pop().el.remove();
+    while (planes.length < want) {
+      const a = pick(ports), b = pick(ports.filter(x => x !== a));
+      planes.push({ a, b, t: Math.random(), el: gSky.append('g').attr('class', 'plane').call(g => g.append('path').attr('d', PLANE)) });
+    }
+  }
+
+  // ---------- every frame: people walk, cars and trains drive, planes fly ----------
+  let lastFrame = performance.now();
+  function buildFrame(now) {
+    requestAnimationFrame(buildFrame);
+    const dt = Math.min(.1, (now - lastFrame) / 1000); lastFrame = now;
+    const live = myNation != null && alive.has(myNation) && !saved && landList.length;
+    gBuild.style('display', myNation != null && !saved ? null : 'none');
+    if (!live) { if (people.length) { people.forEach(m => m.el.remove()); people = []; } return; }
+    if (document.hidden) return;
+    const sc = figScale(), want = targetFigs();
+    while (people.length < want) { const q = randomLandPoint(); if (!q) break; people.push(newMan(q)); }
+    while (people.length > want) people.pop().el.remove();
+    const run = !paused;
+    people.forEach(m => {
+      if (run) stepMan(m, dt, sc);
+      const g = m.baby ? .55 + .45 * Math.min(1, m.age / 5) : 1;
+      m.el.attr('transform', `translate(${m.x.toFixed(2)},${m.y.toFixed(2)}) scale(${(sc * 1.05 * g).toFixed(3)})`);
+    });
+    movers.forEach(m => {
+      const b = m.b, v = (m.train ? 13 : 9) * sc;
+      if (run) { m.d += m.dir * v * dt; if (m.d > b.len) { m.d = b.len; m.dir = -1; } if (m.d < 0) { m.d = 0; m.dir = 1; } }
+      m.el.selectAll('rect').each(function (_, k) {
+        const q = along(b, m.d - m.dir * k * 3.5 * sc);
+        this.setAttribute('transform', `translate(${q[0].toFixed(2)},${q[1].toFixed(2)}) rotate(${q[2].toFixed(1)}) scale(${sc.toFixed(3)})`);
+      });
+    });
+    syncPlanes();
+    planes.forEach(p => {
+      const dx = p.b.x - p.a.x, dy = p.b.y - p.a.y, dist = Math.hypot(dx, dy) || 1;
+      if (run) p.t += 26 * sc * dt / dist;
+      if (p.t >= 1) { const ports = bItems.filter(b => b.t === 'airport'); p.a = p.b; p.b = pick(ports.filter(x => x !== p.a)) || p.a; p.t = 0; }
+      const t = Math.min(1, p.t), up = 1 + .5 * Math.sin(Math.PI * t);
+      p.el.attr('transform', `translate(${(p.a.x + (p.b.x - p.a.x) * t).toFixed(2)},${(p.a.y + (p.b.y - p.a.y) * t).toFixed(2)}) rotate(${(Math.atan2(p.b.y - p.a.y, p.b.x - p.a.x) * 180 / Math.PI).toFixed(1)}) scale(${(sc * .9 * up).toFixed(3)})`);
+    });
+  }
+  requestAnimationFrame(buildFrame);
+
+  // ---------- population: counted live, a few times a second ----------
+  function checkDestroyed() {
+    const before = bItems.length;
+    bItems = bItems.filter(b => b.pts ? b.pts.filter(q => inLand(q[0], q[1])).length >= b.pts.length / 2 : inLand(b.x, b.y));
+    const lost = before - bItems.length;
+    if (lost) { logLine(`${lost} ${lost === 1 ? 'thing' : 'things'} built in ${name(myNation)} ${lost === 1 ? 'was' : 'were'} destroyed in the war`, 'cb'); renderBuild(); }
+    people.forEach(m => { if (!inLand(m.x, m.y)) { const q = randomLandPoint(); if (q) { m.x = q[0]; m.y = q[1]; m.tx = null; } } });
+  }
+  let lastTick = performance.now();
+  function popTick() {
+    const now = performance.now(), dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
+    if (myNation == null || !alive.has(myNation)) { if (building) closeBuild(); if (bItems.length || pop != null) { bItems = []; pop = null; renderBuild(); } updatePop(); return; }
+    if (saved) return;
+    refreshLand();
+    const km = myKm();
+    if (pop == null) { pop = Math.max(20000, km * DENS); popKm = km; }
+    else if (Math.abs(km - popKm) > 1e-6) {
+      if (km > popKm) { const add = (km - popKm) * DENS; pop += add; if (add >= 1000) logLine(`${fmt(Math.round(add))} people joined ${name(myNation)}`, 'al'); }
+      else if (popKm > 0) pop *= km / popKm;
+      popKm = km;
+      checkDestroyed();
+    }
+    if (!paused) {
+      const hos = count('hospital');
+      let births = hos * (40 + pop * 2e-6);
+      if (pop > room()) births *= .15;
+      pop = Math.max(0, pop + (births - pop * 1e-6) * dt);
+      born += births * dt;
+      const fac = count('factory');
+      if (fac && phase !== 'battle') { solAcc += fac * 150 * dt; const add = Math.floor(solAcc); if (add) { army.set(myNation, (army.get(myNation) || 0) + add); solAcc -= add; } }
+      if (hos && now - lastBirthFx > 1700 / Math.min(4, hos)) { lastBirthFx = now; babyAt(pick(bItems.filter(b => b.t === 'hospital'))); }
+    }
+    updatePop();
+  }
+  setInterval(popTick, 200);
+  function updatePop() {
+    const show = myNation != null && alive.has(myNation) && pop != null;
+    $('popTag').hidden = !show;
+    if (!show) return;
+    const p = Math.round(pop).toLocaleString('en-US');
+    $('popNum').textContent = p;
+    if (!building) return;
+    $('bdPop').textContent = p;
+    const hos = count('hospital'), fac = count('factory'), n = Math.max(1, people.length || targetFigs());
+    $('bdStats').textContent = [
+      hos ? `${Math.floor(born).toLocaleString('en-US')} babies born in ${hos} hospital${hos > 1 ? 's' : ''}` : 'No hospitals yet, so no babies are born',
+      `homes for ${fmt(Math.round(room()))}`,
+      fac ? `${fac} factor${fac > 1 ? 'ies make' : 'y makes'} ${fmt(fac * 150)} soldiers a second` : null,
+      `each stickman is about ${fmt(Math.round(pop / n))} people`,
+    ].filter(Boolean).join(' · ');
+  }
+  BUILD_ON = true;
 
   // Auto battle: countries that recognize you rarely attack you. Those that refuse come after you more often.
   function pickTarget(a, pool) {
